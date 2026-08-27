@@ -76,7 +76,27 @@
             "title": "Fibonacci and Towers of Hanoi",
             "file": "video-12-fibonacci-hanoi.html",
             "meta": "Unit 3 · ~10:30"
-        }
+        },
+        {
+        "title": "Recursion vs Iteration: When to Use Which",
+        "file": "video-13-recursion-vs-iteration.html",
+        "meta": "Unit 3 · ~9:15"
+      },
+      {
+        "title": "Linear Search and Binary Search",
+        "file": "video-14-linear-and-binary-search.html",
+        "meta": "Unit 4 · ~10:00"
+      },
+      {
+        "title": "Bubble Sort and Insertion Sort",
+        "file": "video-15-bubble-and-insertion-sort.html",
+        "meta": "Unit 4 · ~10:15"
+      },
+      {
+        "title": "Selection Sort",
+        "file": "video-16-selection-sort.html",
+        "meta": "Unit 4 · ~9:00"
+      }
       ]
     },
     {

@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video 14 — Linear Search and Binary Search · Animatic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#080A0D; --panel:#0D1116; --stage:#12161C; --line:#1E252E;
+  --cellf:#28313D; --cells:#3B4756;
+  --blue:#4C8DFF; --green:#3DD68C; --red:#FF6B6B; --yellow:#FFC94D;
+  --text:#E7ECF3; --dim:#7C8899; --faint:#4A5464;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --disp:'Space Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--text);font-family:var(--disp)}
+body{padding:18px 16px 60px;max-width:1180px;margin:0 auto}
+
+/* ── masthead ── */
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.slate{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--ink);background:var(--yellow);padding:3px 8px;border-radius:3px;font-weight:600}
+h1{font-size:clamp(19px,4vw,27px);font-weight:700;letter-spacing:-.02em;margin:0}
+.meta{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.06em;margin-left:auto}
+
+/* ── stage ── */
+.stagewrap{margin-top:14px;position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--stage)}
+svg#stage{display:block;width:100%;height:auto;background:
+  linear-gradient(rgba(76,141,255,.035) 1px,transparent 1px) 0 0/100% 36px,
+  linear-gradient(90deg,rgba(76,141,255,.035) 1px,transparent 1px) 0 0/36px 100%,
+  var(--stage)}
+.badge{position:absolute;top:10px;left:12px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--faint)}
+.badge b{color:var(--blue);font-weight:600}
+
+/* ── ruler (signature) ── */
+.ruler{margin-top:12px}
+.secrow,.tickrow{display:flex;gap:2px}
+.secrow{margin-bottom:5px}
+.sec{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--faint);border-top:1px solid var(--line);padding-top:4px;overflow:hidden;white-space:nowrap}
+.tick{height:26px;background:#131922;border:0;padding:0;border-radius:2px;position:relative;cursor:pointer;overflow:hidden}
+.tick:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tick i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:var(--faint)}
+.tick.done i{transform:scaleX(1)}
+.tick.now i{background:var(--blue)}
+.tick span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-size:9px;color:var(--dim)}
+.tick.now span{color:#fff}
+
+/* ── transport ── */
+.transport{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+button.ctl{font-family:var(--mono);font-size:12px;color:var(--text);background:#131922;border:1px solid var(--line);border-radius:6px;padding:9px 13px;cursor:pointer}
+button.ctl:hover{border-color:var(--faint)}
+button.ctl:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.ctl.primary{background:var(--blue);color:#06101F;border-color:var(--blue);font-weight:600;min-width:96px}
+.rate{margin-left:auto;display:flex;gap:2px}
+.rate button{padding:9px 10px}
+.rate button[aria-pressed="true"]{background:#1B2431;border-color:var(--faint);color:var(--yellow)}
+
+/* ── spec sheet ── */
+.spec{margin-top:18px;display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+.vo{border-left:2px solid var(--yellow);padding:2px 0 2px 14px}
+.vo .lab,.fld .lab{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--dim)}
+.vo p{margin:6px 0 0;font-size:clamp(16px,2.4vw,20px);line-height:1.45;letter-spacing:-.01em}
+.fields{display:grid;gap:10px}
+.fld{border-left:1px solid var(--line);padding-left:14px}
+.fld p{margin:4px 0 0;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:#B9C4D2}
+.fld.hold p{color:var(--green)}
+footer{margin-top:26px;border-top:1px solid var(--line);padding-top:12px;font-family:var(--mono);font-size:11px;color:var(--faint);line-height:1.7}
+@media(max-width:760px){.spec{grid-template-columns:1fr}.meta{margin-left:0;width:100%}.tick span{display:none}}
+
+/* ── stage element transitions ── */
+.p{transition:transform .55s cubic-bezier(.2,.8,.25,1),opacity .4s ease,fill .3s ease,stroke .3s ease}
+.fast{transition:transform .25s ease,opacity .2s ease,fill .12s ease}
+.q{transition:none}
+@keyframes shake{0%,100%{transform:translate(var(--tx),var(--ty))}25%{transform:translate(calc(var(--tx) - 7px),var(--ty))}75%{transform:translate(calc(var(--tx) + 7px),var(--ty))}}
+.shake{animation:shake .28s 2}
+@media(prefers-reduced-motion:reduce){.p,.fast{transition-duration:.01ms}}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="slate">VID 14</span>
+  <h1>Linear Search and Binary Search</h1>
+  <span class="meta">UNIT 4 · TARGET 10:00 · 38 BEATS · UNIT 4 OPENER</span>
+</header>
+
+<div class="stagewrap">
+  <svg id="stage" viewBox="0 0 960 540" role="img" aria-label="Animation stage"></svg>
+  <div class="badge">BEAT <b id="bn">01</b> · <span id="bt">0:00</span></div>
+</div>
+
+<div class="ruler">
+  <div class="secrow" id="secrow"></div>
+  <div class="tickrow" id="tickrow"></div>
+</div>
+
+<div class="transport">
+  <button class="ctl" id="prev" aria-label="Previous beat">◀ PREV</button>
+  <button class="ctl primary" id="play">▶ PLAY</button>
+  <button class="ctl" id="next" aria-label="Next beat">NEXT ▶</button>
+  <button class="ctl" id="replay">↻ BEAT</button>
+  <div class="rate" role="group" aria-label="Playback rate">
+    <button class="ctl" data-r="0.5">.5×</button>
+    <button class="ctl" data-r="1" aria-pressed="true">1×</button>
+    <button class="ctl" data-r="2">2×</button>
+  </div>
+</div>
+
+<div class="spec">
+  <div class="vo"><span class="lab">VO</span><p id="f-vo"></p></div>
+  <div class="fields">
+    <div class="fld"><span class="lab">VIS</span><p id="f-vis"></p></div>
+    <div class="fld"><span class="lab">ACT</span><p id="f-act"></p></div>
+    <div class="fld hold"><span class="lab">HOLD</span><p id="f-hold"></p></div>
+  </div>
+</div>
+
+<footer>
+  ANIMATIC RUNS AT STORYBOARD PACE — REAL CUT IS TIMED TO VO (10:00).<br>
+  KEYS: SPACE PLAY/PAUSE · ← → STEP BEAT · R REPLAY BEAT.<br>
+  THIS FILE IS THE FORMAT SPEC. CLONE FOR VIDEOS 02–48; REPLACE THE BEATS ARRAY ONLY.
+</footer>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const stage=document.getElementById("stage");
+let layer=document.createElementNS(NS,"g");stage.appendChild(layer);
+
+/* ── primitive kit ── */
+function E(t,a={},p){const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);(p||layer).appendChild(n);return n}
+function G(a={},p){return E("g",a,p)}
+function move(n,x,y){n.style.setProperty("--tx",x+"px");n.style.setProperty("--ty",y+"px");n.style.transform=`translate(${x}px,${y}px)`}
+function cell(x,y,o={}){const w=o.w||46,h=o.h||46;
+  const g=G({class:o.cls||"p"});move(g,x,y);
+  const r=E("rect",{width:w,height:h,rx:o.rx??9,fill:o.fill||"var(--cellf)",stroke:o.stroke||"var(--cells)","stroke-width":1.5,class:o.cls||"p"},g);
+  if(o.label!=null)E("text",{x:w/2,y:h/2+5,fill:o.tf||"var(--dim)","font-family":"IBM Plex Mono","font-size":13,"text-anchor":"middle"},g).textContent=o.label;
+  g.rect=r;g.opacity=v=>g.style.opacity=v;return g}
+function label(x,y,s,o={}){const t=E("text",{x,y,fill:o.fill||"var(--dim)","font-family":o.f||"IBM Plex Mono","font-size":o.size||13,"text-anchor":o.anchor||"middle","letter-spacing":o.ls||0,class:o.cls||"p","font-weight":o.w||400},o.p);t.textContent=s;if(o.o!=null)t.style.opacity=o.o;return t}
+function line(x1,y1,x2,y2,o={}){return E("line",{x1,y1,x2,y2,stroke:o.stroke||"var(--cells)","stroke-width":o.sw||2,"stroke-linecap":"round",class:"p",...(o.attrs||{})})}
+function drawIn(l,ms,delay){const len=Math.hypot(l.x2.baseVal.value-l.x1.baseVal.value,l.y2.baseVal.value-l.y1.baseVal.value);
+  l.style.strokeDasharray=len;l.style.strokeDashoffset=len;l.style.transition="none";
+  requestAnimationFrame(()=>{l.style.transition=`stroke-dashoffset ${ms||420}ms cubic-bezier(.3,.7,.3,1) ${delay||0}ms, stroke .3s`;l.style.strokeDashoffset=0});return l}
+function arrow(x1,y1,x2,y2,o={}){const l=line(x1,y1,x2,y2,o);l.setAttribute("marker-end","url(#ah)");return l}
+function chip(x,y,s,o={}){const g=G({class:"p"});move(g,x,y);const w=o.w||(s.length*8.4+22);
+  const r=E("rect",{width:w,height:28,rx:14,fill:o.fill||"#1A2230",stroke:o.stroke||"var(--line)","stroke-width":1.5,class:"p"},g);
+  const t=E("text",{x:w/2,y:19,fill:o.tf||"var(--text)","font-family":"IBM Plex Mono","font-size":12,"text-anchor":"middle",class:"p"},g);t.textContent=s;
+  g.rect=r;g.txt=t;g.w=w;return g}
+function nodeBox(x,y,s,o={}){const g=G({class:"p"});move(g,x,y);const w=o.w||64,h=o.h||44;
+  const r=E("rect",{width:w,height:h,rx:8,fill:"#1B2431",stroke:o.stroke||"var(--cells)","stroke-width":1.8,class:"p"},g);
+  const t=E("text",{x:w/2,y:h/2+5,fill:"var(--text)","font-family":"IBM Plex Mono","font-size":14,"text-anchor":"middle",class:"p"},g);t.textContent=s;
+  g.rect=r;g.txt=t;return g}
+function circleNode(cx,cy,s,o={}){const g=G({class:"p"});
+  const c=E("circle",{cx,cy,r:o.r||24,fill:"#1B2431",stroke:o.stroke||"var(--cells)","stroke-width":1.8,class:"p"},g);
+  const t=E("text",{x:cx,y:cy+5,fill:"var(--text)","font-family":"IBM Plex Mono","font-size":13,"text-anchor":"middle",class:"p"},g);t.textContent=s;
+  g.c=c;g.txt=t;return g}
+function fadeUp(n,d){n.style.opacity=0;setTimeout(()=>n.style.opacity=1,d||0);return n}
+function defs(){const d=E("defs",{});const m=E("marker",{id:"ah",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto-start-reverse"},d);
+  E("path",{d:"M0 0 L10 5 L0 10 z",fill:"var(--cells)"},m)}
+function clearStage(){layer.remove();layer=document.createElementNS(NS,"g");stage.appendChild(layer);defs()}
+const C={blue:"var(--blue)",green:"var(--green)",red:"var(--red)",yellow:"var(--yellow)",grey:"var(--cellf)"};
+
+/* ── beats ── */
+let at; // scheduler injected per beat
+
+/* ── extra primitives for Video 14 ── */
+function panel(x,y,w,h,o={}){const g=G({class:"p"});move(g,x,y);
+  const r=E("rect",{width:w,height:h,rx:10,fill:o.fill||"#131A24",stroke:o.stroke||"var(--line)","stroke-width":o.sw||1.5,class:"p"},g);
+  g.rect=r;g.w=w;g.h=h;return g}
+function code(g,lines,o={}){const out=[];lines.forEach((s,i)=>{
+  const n=E("text",{x:o.x||18,y:(o.y||36)+i*(o.lh||28),fill:o.fill||"#B9C4D2","font-family":"IBM Plex Mono","font-size":o.size||13,class:"p"},g);
+  n.textContent=s;out.push(n)});return out}
+function bracket(x1,x2,y,txt,col,o={}){const g=G({class:"p"});const d=o.down?-1:1;
+  E("path",{d:`M${x1} ${y} v${-10*d} H${x2} v${10*d}`,stroke:col,"stroke-width":2,fill:"none",class:"p"},g);
+  const t=E("text",{x:(x1+x2)/2,y:y-16*d+(o.down?14:0),fill:col,"font-family":"IBM Plex Mono",
+    "font-size":o.size||13,"text-anchor":"middle",class:"p"},g);t.textContent=txt;g.txt=t;return g}
+function bar(x,y,w,col){const r=E("rect",{x,y,width:w,height:0,rx:6,fill:col,class:"p"});
+  r.grow=(h,ms)=>{r.style.transition=`height ${ms||900}ms ease, y ${ms||900}ms ease, fill .4s`;
+    r.setAttribute("height",h);r.setAttribute("y",y-h)};return r}
+function dtable(x,y,w,rows,headers,colx,o={}){const g=G({class:"p"});move(g,x,y);const rh=o.rh||52;
+  E("rect",{width:w,height:50+rh*rows,rx:10,fill:"#131A24",stroke:o.stroke||"var(--line)","stroke-width":1.5},g);
+  headers.forEach((h,i)=>{const t=E("text",{x:colx[i],y:32,fill:"var(--dim)","font-family":"IBM Plex Mono",
+    "font-size":10,"letter-spacing":"0.16em","text-anchor":"middle"},g);t.textContent=h});
+  E("line",{x1:12,y1:48,x2:w-12,y2:48,stroke:"var(--line)","stroke-width":1},g);
+  g.cell=(r,c,txt,col,size)=>{const t=E("text",{x:colx[c],y:48+rh*(r+1)-16,fill:col||"var(--text)",
+    "font-family":"IBM Plex Mono","font-size":size||17,"text-anchor":"middle",class:"p"},g);t.textContent=txt;return t};
+  g.rh=rh;return g}
+function terms(cx,y,parts,size,o={}){const cw=size*0.6;
+  const total=parts.reduce((a,p)=>a+p.t.length,0)*cw;
+  let x=(o.anchor==="start")?cx:cx-total/2;const out=[];
+  parts.forEach(p=>{const t=E("text",{x,y,fill:p.c||"var(--text)","font-family":"IBM Plex Mono",
+    "font-size":size,"text-anchor":"start",class:"p"});t.textContent=p.t;out.push(t);x+=p.t.length*cw});
+  return out}
+/* labelled index marker under a cell: dir 'up' points up at the row */
+function imark(x,y,txt,col,o={}){const g=G({class:"p"});move(g,x,y);
+  E("path",{d:o.down?"M0 0 L-12 18 L12 18 z":"M0 0 L-12 -18 L12 -18 z",fill:col,class:"p"},g);
+  const t=E("text",{x:0,y:o.down?42:-26,fill:col,"font-family":"IBM Plex Mono","font-size":o.size||14,
+    "text-anchor":"middle",class:"p"},g);t.textContent=txt;g.txt=t;return g}
+/* array row helper: returns cells + geometry */
+function arow(vals,x0,y,cw,o={}){const cs=vals.map((v,i)=>
+  cell(x0+i*cw,y,{w:cw-8,h:o.h||70,label:v,stroke:o.stroke||"var(--cells)",tf:o.tf||"var(--text)",cls:"fast"}));
+  const g={cs,x:i=>x0+i*cw,cx:i=>x0+i*cw+(cw-8)/2,y,
+    tint:(i,col)=>{cs[i].rect.setAttribute("stroke",col);
+      cs[i].rect.setAttribute("fill",col===C.green?"#122A21":col===C.yellow?"#2A2415":col===C.red?"#2A1618":"#12213A");
+      cs[i].querySelector("text").setAttribute("fill",col)},
+    dim:i=>{cs[i].rect.setAttribute("stroke","#1B222C");cs[i].rect.setAttribute("fill","#0E1319");
+      cs[i].querySelector("text").setAttribute("fill","#2A323D")},
+    reset:i=>{cs[i].rect.setAttribute("stroke","var(--cells)");cs[i].rect.setAttribute("fill","var(--cellf)");
+      cs[i].querySelector("text").setAttribute("fill","var(--text)")}};
+  if(o.idx)vals.forEach((v,i)=>label(g.cx(i),y+(o.h||70)+26,i,{size:11}));
+  return g}
+
+const SORTED=[2,5,8,12,16,23,38,56,72,91,99];
+const LIN=[14,71,5,63,29,8,37,92,50,11];
+
+const BEATS=[
+{s:"HOOK",t:"0:00",vo:"A sorted array of one million names. Find one. Checking them one at a time, worst case, is a million comparisons.",
+ vis:"Long strip of cells receding, pointer at the left.",act:"Pointer sweeps right, cells lighting blue in rapid succession; counter climbs toward 1,000,000.",hold:"1100ms",dur:6400,
+ build(){
+  label(480,90,"1,000,000 sorted names",{fill:"var(--dim)",size:16,f:"IBM Plex Mono"});
+  const cs=[];let x=50;
+  for(let i=0;i<28;i++){const w=58-i*1.5,h=w;const y=280-h/2+i*1.1;
+    cs.push(cell(x,y,{w,h,rx:6,cls:"fast"}));x+=w+5}
+  const cnt=label(480,470,"0",{fill:C.blue,size:34,f:"IBM Plex Mono"});
+  label(480,510,"comparisons",{fill:"var(--dim)",size:12,ls:"0.16em"});
+  cs.forEach((c,i)=>at(300+i*130,()=>{
+    if(i)cs[i-1].rect.setAttribute("fill","var(--cellf)");
+    c.rect.setAttribute("stroke",C.blue);c.rect.setAttribute("fill","#12213A")}));
+  const N=["12,400","98,650","341,200","702,900","1,000,000"];
+  at(1200,()=>N.forEach((s,i)=>setTimeout(()=>{cnt.textContent=s;
+    if(i===4)cnt.setAttribute("fill",C.red)},i*760)));
+ }},
+{s:"HOOK",t:"0:12",vo:"Doing it properly takes twenty.",
+ vis:"Same strip, fresh.",act:"Twenty discrete jumps, each halving the highlighted region, ending green. Counter reads 20.",hold:"1300ms",dur:6400,
+ build(){
+  label(480,90,"the same million names",{fill:"var(--dim)",size:16,f:"IBM Plex Mono"});
+  const N=28;
+  const cs=[];for(let i=0;i<N;i++)cs.push(cell(50+i*32,240,{w:26,h:90,rx:5,cls:"fast"}));
+  const cnt=label(480,440,"0",{fill:C.green,size:34,f:"IBM Plex Mono"});
+  label(480,480,"comparisons",{fill:"var(--dim)",size:12,ls:"0.16em"});
+  let lo=0,hi=N-1,step=0;
+  const seq=[];
+  while(lo<=hi&&step<6){const mid=Math.floor((lo+hi)/2);seq.push([lo,hi,mid]);
+    if(mid<20)lo=mid+1;else if(mid>20)hi=mid-1;else break;step++}
+  seq.forEach((s,k)=>at(600+k*750,()=>{
+    for(let i=0;i<N;i++)if(i<s[0]||i>s[1])cs[i].rect.setAttribute("fill","#0E1319");
+    cs[s[2]].rect.setAttribute("stroke",C.yellow);cs[s[2]].rect.setAttribute("fill","#2A2415");
+    cnt.textContent=k+1}));
+  at(4800,()=>{cs[20].rect.setAttribute("stroke",C.green);cs[20].rect.setAttribute("fill","#122A21");
+    cnt.textContent="20";cnt.setAttribute("fill",C.green)});
+  at(5400,()=>fadeUp(label(480,530,"twenty. total.",{fill:C.green,size:18}),0));
+ }},
+{s:"HOOK",t:"0:20",vo:"Not twenty percent. Twenty comparisons, total. And the entire difference comes from one assumption — that the data is already sorted.",
+ vis:"Two bars: 1,000,000 and a sliver.",act:"Bars grow; second is barely visible.",hold:"1200ms",dur:6400,
+ build(){
+  line(160,450,800,450,{stroke:"var(--line)",sw:1.5});
+  const b1=bar(250,450,150,C.red),b2=bar(600,450,150,C.green);
+  label(325,482,"linear",{size:14});label(675,482,"binary",{size:14});
+  at(500,()=>{b1.grow(330,1200);setTimeout(()=>fadeUp(label(325,90,"1,000,000",{fill:C.red,size:28,f:"IBM Plex Mono"}),0),1200)});
+  at(2200,()=>{b2.grow(4,500);setTimeout(()=>fadeUp(label(675,430,"20",{fill:C.green,size:28,f:"IBM Plex Mono"}),0),500)});
+  at(3400,()=>fadeUp(label(480,230,"not twenty percent",{fill:"var(--dim)",size:18}),0));
+  at(3800,()=>fadeUp(label(480,272,"twenty comparisons, total",{fill:C.green,size:20}),0));
+  at(4800,()=>fadeUp(label(480,520,"and it all rests on one assumption: the data is sorted",{fill:C.yellow,size:16}),0));
+ }},
+{s:"HOOK",t:"0:28",vo:"Which is why the rest of this unit is about sorting. Sorting is what you do so that searching can be fast.",
+ vis:"Title card.",act:'"SEARCHING" types on, Unit 4 accent.',hold:"600ms",dur:5400,
+ build(){
+  const V=[2,5,8,12,16,23,38,56,72,91,99];
+  const r=arow(V,180,150,58,{h:56,stroke:C.yellow,tf:"var(--dim)"});
+  at(300,()=>V.forEach((v,i)=>setTimeout(()=>r.tint(i,C.yellow),i*70)));
+  const t=label(480,320,"",{fill:C.yellow,size:52,f:"Space Grotesk",w:700,ls:"0.02em"});
+  const full="SEARCHING";
+  for(let i=0;i<=full.length;i++)at(1200+i*100,()=>t.textContent=full.slice(0,i)+(i<full.length?"▌":""));
+  at(1200+full.length*100+140,()=>{t.textContent=full;
+    fadeUp(label(480,372,"UNIT 4 · SEARCHING AND SORTING",{size:13,ls:"0.22em"}),0)});
+  at(3800,()=>fadeUp(label(480,450,"sorting is what you do so searching can be fast",{size:16}),0));
+ }},
+{s:"PROMISE",t:"0:35",vo:"Linear search with its complexity, binary search traced properly, the derivation of log n, the three mistakes people make implementing it, and when linear actually wins.",
+ vis:"Three chips: Linear · Binary · Choosing.",act:"Stagger 150ms.",hold:"500ms",dur:4600,
+ build(){
+  label(480,150,"IN THIS VIDEO",{ls:"0.28em",size:12});
+  ["Linear search","Binary search, traced","Which one, and when"].forEach((s,i)=>{
+    const c=chip(-360,230+i*66,s,{w:320});c.rect.setAttribute("height",46);c.txt.setAttribute("y",28);c.style.opacity=0;
+    const n=label(276,230+i*66+29,"0"+(i+1),{fill:C.yellow,size:13});n.style.opacity=0;
+    at(200+i*150,()=>{move(c,320,230+i*66);c.style.opacity=1;n.style.opacity=1})});
+ }},
+{s:"CORE 1 · LINEAR",t:"0:55",vo:"Linear search. Start at the first element, compare, move on. Stop when you find it or run out of array.",
+ vis:"Row of 10 cells with values, target 37 shown above.",act:"Pointer steps right; each cell turns yellow while compared, then grey.",hold:"1300ms",dur:7400,
+ build(){
+  label(480,100,"target  =  37",{fill:C.yellow,size:22,f:"IBM Plex Mono"});
+  const r=arow(LIN,60,220,86,{idx:true});
+  const m=imark(r.cx(0),210,"i",C.blue);
+  const cnt=label(480,420,"0 comparisons",{fill:C.blue,size:20,f:"IBM Plex Mono"});
+  for(let i=0;i<7;i++)at(700+i*700,()=>{
+    if(i)r.reset(i-1);
+    r.tint(i,C.yellow);move(m,r.cx(i),210);
+    cnt.textContent=(i+1)+" comparison"+(i?"s":"")});
+  at(5800,()=>{r.tint(6,C.green);cnt.setAttribute("fill",C.green)});
+  at(6300,()=>fadeUp(label(480,470,"found at index 6",{fill:C.green,size:18}),0));
+ }},
+{s:"CORE 1 · LINEAR",t:"1:15",vo:"Found at index six. Seven comparisons. And that's the whole algorithm — three lines of code.",
+ vis:"Target cell turns green; code panel appears.",act:"Cell greens; for loop with if (a[i] == key) return i; types on.",hold:"1300ms",dur:6200,
+ build(){
+  const r=arow(LIN,60,140,86,{idx:true});
+  for(let i=0;i<6;i++)r.dim(i);
+  r.tint(6,C.green);
+  label(480,110,"7 comparisons",{fill:C.green,size:18,f:"IBM Plex Mono"});
+  const P=panel(180,300,600,180,{stroke:C.blue});
+  const SRC=["for (i = 0; i < n; i++)","    if (a[i] == key)","        return i;","return -1;"];
+  const ls=code(P,SRC.map(()=>""),{y:46,lh:38,size:17});
+  SRC.forEach((s,i)=>at(700+i*600,()=>ls[i].textContent=s));
+  at(3600,()=>ls[3].setAttribute("fill",C.red));
+  at(4200,()=>fadeUp(label(830,420,"not found",{fill:C.red,size:14,anchor:"end"}),0));
+  at(4800,()=>fadeUp(label(480,520,"that's the whole algorithm",{size:16}),0));
+ }},
+{s:"CORE 1 · LINEAR",t:"1:32",vo:"Best case: the target is first. One comparison. Omega of one.",
+ vis:"Fresh row, target at index 0.",act:"First cell greens immediately; chip Ω(1).",hold:"1000ms",dur:5000,
+ build(){
+  label(480,110,"target  =  37   ·   BEST CASE",{fill:C.green,size:18,f:"IBM Plex Mono"});
+  const V=[37,71,5,63,29,8,14,92,50,11];
+  const r=arow(V,60,200,86,{idx:true});
+  at(600,()=>r.tint(0,C.yellow));
+  at(1100,()=>r.tint(0,C.green));
+  at(1700,()=>fadeUp(label(480,380,"1 comparison",{fill:C.green,size:24,f:"IBM Plex Mono"}),0));
+  at(2400,()=>{const c=chip(390,430,"Ω(1)",{w:180,stroke:C.green,tf:C.green});
+    c.style.opacity=0;setTimeout(()=>c.style.opacity=1,20)});
+  at(3200,()=>fadeUp(label(480,510,"it can never do better than this",{size:15}),0));
+ }},
+{s:"CORE 1 · LINEAR",t:"1:45",vo:"Worst case: it's last — or absent entirely. N comparisons. And notice absent is just as expensive as last, because you can't stop early. You have to check every cell to prove something isn't there.",
+ vis:"Fresh row, target absent.",act:"All 10 cells light yellow in sequence, then the whole row flashes red; chip O(n).",hold:"1500ms",dur:7600,
+ build(){
+  label(480,100,"target  =  44   ·   NOT PRESENT",{fill:C.red,size:18,f:"IBM Plex Mono"});
+  const r=arow(LIN,60,190,86,{idx:true});
+  const cnt=label(480,380,"0",{fill:C.yellow,size:24,f:"IBM Plex Mono"});
+  for(let i=0;i<10;i++)at(500+i*400,()=>{
+    if(i)r.reset(i-1);r.tint(i,C.yellow);cnt.textContent=(i+1)+" comparisons"});
+  at(4700,()=>{for(let i=0;i<10;i++)r.tint(i,C.red);cnt.setAttribute("fill",C.red);
+    cnt.textContent="10 comparisons — not found"});
+  at(5500,()=>{const c=chip(390,430,"O(n)",{w:180,stroke:C.red,tf:C.red});
+    c.style.opacity=0;setTimeout(()=>c.style.opacity=1,20)});
+  at(6200,()=>fadeUp(label(480,520,"you must check every cell to prove absence",{fill:C.red,size:16}),0));
+ }},
+{s:"CORE 1 · LINEAR",t:"2:05",vo:"Average case: about n over two comparisons — but constants drop, so it's still O of n. Same class as the worst case.",
+ vis:"Three chips: best, average, worst.",act:"Average chip shows n/2 → O(n).",hold:"1300ms",dur:6000,
+ build(){
+  label(480,110,"THE THREE CASES",{fill:C.yellow,ls:"0.26em",size:14});
+  const D=[["Best","1",C.green],["Average","n / 2",C.yellow],["Worst","n",C.red]];
+  const gs=D.map((d,i)=>{const p=panel(70+i*290,170,250,170);p.style.opacity=0;
+    label(195+i*290,222,d[0],{fill:"var(--dim)",size:17,ls:"0.14em"});
+    const v=label(195+i*290,285,d[1],{fill:d[2],size:32,f:"IBM Plex Mono"});
+    at(300+i*300,()=>p.style.opacity=1);return {p,v}});
+  at(2000,()=>{gs[1].v.textContent="n/2 → O(n)";gs[1].v.setAttribute("font-size",22)});
+  at(2900,()=>{gs[1].p.rect.setAttribute("stroke",C.red);gs[2].p.rect.setAttribute("stroke",C.red)});
+  at(3600,()=>fadeUp(label(480,410,"constants drop — so average and worst are the same class",{size:16}),0));
+  at(4600,()=>fadeUp(label(480,470,"O(n)",{fill:C.red,size:36,f:"IBM Plex Mono"}),0));
+ }},
+{s:"CORE 1 · LINEAR",t:"2:20",vo:"Space is O of one — a single index variable, regardless of array size.",
+ vis:"Single small cell labeled i.",act:"Chip O(1) space green.",hold:"1000ms",dur:4800,
+ build(){
+  const r=arow(LIN,60,150,86,{idx:true,stroke:"var(--line)"});
+  at(400,()=>{const c=cell(420,300,{w:120,h:90,label:"i",stroke:C.green,tf:C.green});
+    c.style.opacity=0;setTimeout(()=>c.style.opacity=1,20);
+    c.querySelector("text").setAttribute("font-size",34)});
+  at(1200,()=>fadeUp(label(480,420,"one index variable",{fill:C.green,size:18}),0));
+  at(2000,()=>{const c=chip(390,450,"O(1) space",{w:180,stroke:C.green,tf:C.green});
+    c.style.opacity=0;setTimeout(()=>c.style.opacity=1,20)});
+  at(2900,()=>fadeUp(label(480,520,"whether the array holds 10 elements or 10 million",{size:15}),0));
+ }},
+{s:"CORE 1 · LINEAR",t:"2:32",vo:"One improvement worth knowing: the sentinel version. Put the target itself at the end of the array. Now the loop is guaranteed to terminate, so you don't need to check the bounds on every pass.",
+ vis:"Row with an extra slot appended holding the target value.",act:"Extra cell appears yellow at the end.",hold:"1300ms",dur:6800,
+ build(){
+  label(480,100,"THE SENTINEL",{fill:C.yellow,ls:"0.3em",size:14});
+  const r=arow(LIN,40,180,80,{idx:true,h:66});
+  at(800,()=>{const c=cell(r.x(10),180,{w:72,h:66,label:"44",stroke:C.yellow,tf:C.yellow});
+    c.rect.setAttribute("fill","#2A2415");
+    c.style.opacity=0;move(c,r.x(10),120);
+    setTimeout(()=>{c.style.opacity=1;move(c,r.x(10),180)},20);
+    label(r.cx(10),272,"[10]",{fill:C.yellow,size:11})});
+  at(1900,()=>fadeUp(label(r.cx(10),330,"the target itself",{fill:C.yellow,size:14}),0));
+  at(2800,()=>fadeUp(label(480,400,"now the loop is guaranteed to terminate",{fill:C.green,size:18}),0));
+  at(3800,()=>fadeUp(label(480,450,"so you never need to test the bounds",{fill:C.green,size:18}),0));
+  at(4800,()=>fadeUp(label(480,510,"you always find it — the sentinel just means 'absent'",{size:14}),0));
+ }},
+{s:"CORE 1 · LINEAR",t:"2:52",vo:"Two comparisons per iteration becomes one. Same complexity, roughly half the work. It's the classic example of an optimization that doesn't change the Big-O and still matters.",
+ vis:"Two loop bodies side by side, one with two conditions, one with one.",act:"Second condition in the left panel strikes through red.",hold:"1400ms",dur:7000,
+ build(){
+  line(480,90,480,470,{stroke:"var(--line)",sw:1});
+  label(240,120,"PLAIN",{fill:"var(--dim)",ls:"0.24em",size:13});
+  label(720,120,"SENTINEL",{fill:C.green,ls:"0.24em",size:13});
+  const A=panel(40,160,400,160,{stroke:"var(--line)"});
+  const la=code(A,["while (i < n && a[i] != key)","    i++;"],{y:56,lh:48,size:14});
+  const B=panel(520,160,400,160,{stroke:C.green});
+  code(B,["while (a[i] != key)","    i++;"],{y:56,lh:48,size:15,fill:C.green});
+  at(900,()=>{const s=line(70,208,238,208,{stroke:C.red,sw:3});drawIn(s,400)});
+  at(1500,()=>fadeUp(label(154,250,"gone",{fill:C.red,size:14}),0));
+  at(2400,()=>{fadeUp(label(240,380,"2 tests per pass",{fill:"var(--dim)",size:18}),0);
+    fadeUp(label(720,380,"1 test per pass",{fill:C.green,size:18}),200)});
+  at(3600,()=>fadeUp(label(480,450,"still O(n) — and still roughly half the work",{fill:C.yellow,size:17}),0));
+  at(4600,()=>fadeUp(label(480,510,"the classic optimization that Big-O can't see",{size:15}),0));
+ }},
+{s:"CORE 2 · BINARY TRACED",t:"3:15",vo:"Binary search. One precondition, and it's absolute: the array must be sorted.",
+ vis:"Sorted row of 11 cells: 2 5 8 12 16 23 38 56 72 91 99.",act:"Row draws with a green SORTED label.",hold:"900ms",dur:5000,
+ build(){
+  label(480,100,"BINARY SEARCH",{fill:C.yellow,ls:"0.3em",size:15});
+  const r=arow(SORTED,60,200,80,{idx:true});
+  at(400,()=>SORTED.forEach((v,i)=>setTimeout(()=>r.tint(i,C.green),i*90)));
+  at(1800,()=>{const b=bracket(r.x(0),r.x(10)+72,180,"SORTED — non-negotiable",C.green);
+    b.style.opacity=0;setTimeout(()=>b.style.opacity=1,20)});
+  at(2900,()=>fadeUp(label(480,400,"one precondition, and it is absolute",{size:17}),0));
+ }},
+{s:"CORE 2 · BINARY TRACED",t:"3:26",vo:"Run it on unsorted data and it won't error. It'll just confidently return the wrong answer — which is worse.",
+ vis:"Same values scrambled.",act:"Row shuffles; a search runs and returns not found in red while the target is visibly present.",hold:"1400ms",dur:7400,
+ build(){
+  const SCR=[38,5,91,12,2,72,8,99,16,56,23];
+  label(480,100,"target  =  23",{fill:C.yellow,size:20,f:"IBM Plex Mono"});
+  const r=arow(SCR,60,200,80,{idx:true});
+  at(500,()=>fadeUp(label(480,160,"UNSORTED",{fill:C.red,size:13,ls:"0.24em"}),0));
+  const steps=[[0,10,5],[6,10,8],[9,10,9]];
+  steps.forEach((s,k)=>at(1300+k*1100,()=>{
+    for(let i=0;i<11;i++)if(i<s[0]||i>s[1])r.dim(i);
+    r.tint(s[2],C.yellow)}));
+  at(4700,()=>{for(let i=0;i<11;i++)r.dim(i);
+    fadeUp(label(480,380,"NOT FOUND",{fill:C.red,size:30,f:"Space Grotesk",w:700}),0)});
+  at(5400,()=>{r.cs[10].rect.setAttribute("stroke",C.green);r.cs[10].rect.setAttribute("fill","#122A21");
+    r.cs[10].querySelector("text").setAttribute("fill",C.green);
+    fadeUp(label(r.cx(10),340,"↑ it was right there",{fill:C.green,size:13}),0)});
+  at(6200,()=>fadeUp(label(480,470,"no error. just a confident wrong answer.",{fill:C.red,size:17}),0));
+ }},
+{s:"CORE 2 · BINARY TRACED",t:"3:45",vo:"Back to sorted. Search for 23. Set two markers — low at the first index, high at the last.",
+ vis:"Sorted row restored.",act:"low marker under index 0, high marker under index 10.",hold:"1000ms",dur:5400,
+ build(){
+  label(480,100,"target  =  23",{fill:C.yellow,size:20,f:"IBM Plex Mono"});
+  const r=arow(SORTED,60,190,80,{idx:true});
+  at(700,()=>{const m=imark(r.cx(0),300,"low",C.blue,{down:true});
+    m.style.opacity=0;setTimeout(()=>m.style.opacity=1,20)});
+  at(1400,()=>{const m=imark(r.cx(10),300,"high",C.blue,{down:true});
+    m.style.opacity=0;setTimeout(()=>m.style.opacity=1,20)});
+  at(2400,()=>fadeUp(label(480,420,"low = 0     high = 10",{fill:C.blue,size:22,f:"IBM Plex Mono"}),0));
+  at(3400,()=>fadeUp(label(480,480,"two markers — that's the entire state",{size:16}),0));
+ }},
+{s:"CORE 2 · BINARY TRACED",t:"3:58",vo:"Find the middle: low plus high, over two. Zero plus ten over two is five. Element at index five is 23.",
+ vis:"Row.",act:"Calculation writes; mid marker appears at index 5; cell turns yellow.",hold:"1200ms",dur:6000,
+ build(){
+  const r=arow(SORTED,60,170,80,{idx:true});
+  imark(r.cx(0),280,"low",C.blue,{down:true});
+  imark(r.cx(10),280,"high",C.blue,{down:true});
+  const T=terms(480,390,[{t:"mid  =  (0 + 10) / 2  =  ",c:"var(--dim)"},{t:"5",c:C.yellow}],24);
+  T.forEach(t=>t.style.opacity=0);
+  at(600,()=>T[0].style.opacity=1);
+  at(1400,()=>T[1].style.opacity=1);
+  at(2000,()=>{const m=imark(r.cx(5),150,"mid",C.yellow);
+    m.style.opacity=0;setTimeout(()=>m.style.opacity=1,20);
+    r.tint(5,C.yellow)});
+  at(3000,()=>fadeUp(label(480,450,"a[5]  =  23",{fill:C.yellow,size:26,f:"IBM Plex Mono"}),0));
+ }},
+{s:"CORE 2 · BINARY TRACED",t:"4:10",vo:"That's the target. One comparison, done. But that's lucky — let's search for 91 instead, so we can see the halving.",
+ vis:"Cell greens briefly, then resets.",act:"Reset to fresh row; target label changes to 91.",hold:"1000ms",dur:5400,
+ build(){
+  const lab=label(480,100,"target  =  23",{fill:C.yellow,size:20,f:"IBM Plex Mono"});
+  const r=arow(SORTED,60,190,80,{idx:true});
+  r.tint(5,C.yellow);
+  at(500,()=>{r.tint(5,C.green);
+    fadeUp(label(480,340,"1 comparison. done.",{fill:C.green,size:20}),0)});
+  at(1800,()=>{r.reset(5);
+    fadeUp(label(480,390,"…but that was lucky",{fill:"var(--dim)",size:16}),0)});
+  at(2800,()=>{lab.textContent="target  =  91";lab.setAttribute("fill",C.red)});
+  at(3600,()=>fadeUp(label(480,460,"now we can watch the halving",{fill:C.yellow,size:17}),0));
+ }},
+{s:"CORE 2 · BINARY TRACED",t:"4:22",vo:"Mid is index five, value 23. 91 is greater than 23 — so the target, if it exists, is in the right half. The entire left half is eliminated.",
+ vis:"Row with mid at 5.",act:"Mid cell yellow; indices 0 through 5 fade red and dim out.",hold:"1400ms",dur:7000,
+ build(){
+  label(480,90,"target  =  91",{fill:C.yellow,size:20,f:"IBM Plex Mono"});
+  const r=arow(SORTED,60,170,80,{idx:true});
+  imark(r.cx(0),280,"low",C.blue,{down:true});
+  imark(r.cx(10),280,"high",C.blue,{down:true});
+  at(400,()=>{imark(r.cx(5),150,"mid",C.yellow);r.tint(5,C.yellow)});
+  at(1300,()=>fadeUp(label(480,370,"91  >  23",{fill:C.yellow,size:30,f:"IBM Plex Mono"}),0));
+  at(2200,()=>fadeUp(label(480,420,"so it's in the right half — if it's anywhere",{size:17}),0));
+  at(3200,()=>[0,1,2,3,4,5].forEach((k,i)=>setTimeout(()=>r.tint(k,C.red),i*110)));
+  at(4200,()=>[0,1,2,3,4,5].forEach((k,i)=>setTimeout(()=>r.dim(k),i*110)));
+  at(5200,()=>fadeUp(label(300,480,"six elements gone",{fill:C.red,size:19}),0));
+  at(5700,()=>fadeUp(label(700,480,"in one comparison",{fill:C.green,size:19}),0));
+ }},
+{s:"CORE 2 · BINARY TRACED",t:"4:40",vo:"Six elements gone in one comparison. Move low to mid plus one — index six.",
+ vis:"Remaining region 6–10.",act:"low marker jumps to index 6.",hold:"1100ms",dur:5400,
+ build(){
+  label(480,90,"target  =  91",{fill:C.yellow,size:20,f:"IBM Plex Mono"});
+  const r=arow(SORTED,60,180,80,{idx:true});
+  [0,1,2,3,4,5].forEach(k=>r.dim(k));
+  const lo=imark(r.cx(0),290,"low",C.blue,{down:true});
+  imark(r.cx(10),290,"high",C.blue,{down:true});
+  at(800,()=>{move(lo,r.cx(6),290)});
+  at(1600,()=>fadeUp(label(480,400,"low  =  mid + 1  =  6",{fill:C.blue,size:24,f:"IBM Plex Mono"}),0));
+  at(2600,()=>{const b=bracket(r.x(6),r.x(10)+72,160,"5 elements left",C.green);
+    b.style.opacity=0;setTimeout(()=>b.style.opacity=1,20)});
+  at(3600,()=>fadeUp(label(480,470,"the mid + 1 matters — we already checked mid",{fill:C.yellow,size:15}),0));
+ }},
+{s:"CORE 2 · BINARY TRACED",t:"4:52",vo:"New mid: six plus ten over two is eight. Value 72. 91 is bigger again — discard the left half of what's left.",
+ vis:"Region 6–10.",act:"Mid at 8 turns yellow; indices 6–8 fade red.",hold:"1300ms",dur:6400,
+ build(){
+  label(480,90,"target  =  91",{fill:C.yellow,size:20,f:"IBM Plex Mono"});
+  const r=arow(SORTED,60,170,80,{idx:true});
+  [0,1,2,3,4,5].forEach(k=>r.dim(k));
+  imark(r.cx(6),280,"low",C.blue,{down:true});
+  imark(r.cx(10),280,"high",C.blue,{down:true});
+  at(500,()=>fadeUp(label(480,370,"mid  =  (6 + 10) / 2  =  8",{fill:"var(--dim)",size:22,f:"IBM Plex Mono"}),0));
+  at(1400,()=>{imark(r.cx(8),150,"mid",C.yellow);r.tint(8,C.yellow)});
+  at(2200,()=>fadeUp(label(480,420,"91  >  72",{fill:C.yellow,size:26,f:"IBM Plex Mono"}),0));
+  at(3100,()=>[6,7,8].forEach((k,i)=>setTimeout(()=>r.tint(k,C.red),i*140)));
+  at(3900,()=>[6,7,8].forEach((k,i)=>setTimeout(()=>r.dim(k),i*140)));
+  at(4900,()=>fadeUp(label(480,480,"two elements left",{fill:C.green,size:18}),0));
+ }},
+{s:"CORE 2 · BINARY TRACED",t:"5:05",vo:"Low becomes nine. New mid: nine plus ten over two is nine — integer division floors it. Value 91.",
+ vis:"Region 9–10.",act:"Mid at 9 turns yellow.",hold:"1200ms",dur:6000,
+ build(){
+  label(480,90,"target  =  91",{fill:C.yellow,size:20,f:"IBM Plex Mono"});
+  const r=arow(SORTED,60,170,80,{idx:true});
+  [0,1,2,3,4,5,6,7,8].forEach(k=>r.dim(k));
+  const lo=imark(r.cx(6),280,"low",C.blue,{down:true});
+  imark(r.cx(10),280,"high",C.blue,{down:true});
+  at(500,()=>move(lo,r.cx(9),280));
+  at(1300,()=>{const T=terms(480,370,[{t:"mid  =  (9 + 10) / 2  =  9.5  →  ",c:"var(--dim)"},{t:"9",c:C.yellow}],20);
+    T.forEach((t,i)=>{t.style.opacity=0;setTimeout(()=>t.style.opacity=1,i*400)})});
+  at(2600,()=>fadeUp(label(480,415,"integer division floors it",{fill:C.yellow,size:16}),0));
+  at(3400,()=>{imark(r.cx(9),150,"mid",C.yellow);r.tint(9,C.yellow)});
+  at(4200,()=>fadeUp(label(480,480,"a[9]  =  91",{fill:C.yellow,size:26,f:"IBM Plex Mono"}),0));
+ }},
+{s:"CORE 2 · BINARY TRACED",t:"5:18",vo:"Found. Three comparisons on eleven elements. Linear search would have taken ten.",
+ vis:"Target cell greens; comparison counters shown side by side.",act:"3 green versus 10 yellow.",hold:"1400ms",dur:6400,
+ build(){
+  const r=arow(SORTED,60,150,80,{idx:true});
+  [0,1,2,3,4,5,6,7,8].forEach(k=>r.dim(k));
+  at(400,()=>r.tint(9,C.green));
+  at(1000,()=>fadeUp(label(480,300,"FOUND",{fill:C.green,size:32,f:"Space Grotesk",w:700,ls:"0.06em"}),0));
+  at(1900,()=>{const p=panel(90,350,340,140,{stroke:C.green});p.style.opacity=0;setTimeout(()=>p.style.opacity=1,20);
+    label(260,400,"binary",{fill:C.green,size:16,ls:"0.16em"});
+    label(260,460,"3",{fill:C.green,size:44,f:"IBM Plex Mono"})});
+  at(2900,()=>{const p=panel(530,350,340,140,{stroke:C.yellow});p.style.opacity=0;setTimeout(()=>p.style.opacity=1,20);
+    label(700,400,"linear",{fill:C.yellow,size:16,ls:"0.16em"});
+    label(700,460,"10",{fill:C.yellow,size:44,f:"IBM Plex Mono"})});
+  at(4200,()=>fadeUp(label(480,100,"on just eleven elements",{size:16}),0));
+ }},
+{s:"CORE 2 · BINARY TRACED",t:"5:35",vo:"And the loop condition — this is the part to memorize — runs while low is less than or equal to high. The moment low passes high, the region is empty and the target isn't there.",
+ vis:"Code panel with while (low <= high).",act:"Condition highlights; then a failing search plays, markers crossing, region flashing red.",hold:"1500ms",dur:7600,
+ build(){
+  const P=panel(140,100,680,180,{stroke:C.blue});
+  const ls=code(P,["while (low <= high) {","    mid = low + (high - low) / 2;","    ...","}"],{y:46,lh:38,size:16});
+  at(600,()=>{ls[0].setAttribute("fill",C.yellow);
+    const hl=E("rect",{x:150,y:118,width:660,height:34,rx:6,fill:"rgba(255,201,77,.14)",class:"p"});
+    hl.style.opacity=0;setTimeout(()=>hl.style.opacity=1,20)});
+  const r=arow([2,5,8,12,16],300,320,74,{idx:true,h:60});
+  at(1800,()=>fadeUp(label(480,300,"searching for 10 — not present",{fill:"var(--dim)",size:14}),0));
+  const lo=imark(r.cx(0),400,"low",C.blue,{down:true});
+  const hi=imark(r.cx(4),400,"high",C.blue,{down:true});
+  at(2400,()=>{r.tint(2,C.yellow);setTimeout(()=>{r.dim(2);r.dim(3);r.dim(4);move(hi,r.cx(1),400)},600)});
+  at(3600,()=>{r.tint(0,C.yellow);setTimeout(()=>{r.dim(0);move(lo,r.cx(1),400)},600)});
+  at(4800,()=>{r.tint(1,C.yellow);setTimeout(()=>{r.dim(1);move(lo,r.cx(2),400);
+    move(hi,r.cx(1),400)},600)});
+  at(6000,()=>{[0,1,2,3,4].forEach(k=>r.tint(k,C.red));
+    fadeUp(label(480,500,"low passed high — the region is empty",{fill:C.red,size:17}),0)});
+ }},
+{s:"CORE 3 · WHY LOG N",t:"6:00",vo:"Now the complexity. Each comparison halves the search space. So how many halvings until one element is left?",
+ vis:"Bar labeled n.",act:"Bar halves, halves again, four times, each labeled.",hold:"1300ms",dur:6800,
+ build(){
+  label(480,90,"EACH COMPARISON HALVES IT",{fill:C.yellow,ls:"0.16em",size:14});
+  const W=720,X0=120;
+  const bars=[];
+  for(let k=0;k<5;k++)at(500+k*900,()=>{
+    const w=W/Math.pow(2,k);
+    const b=E("rect",{x:X0,y:150+k*62,width:w,height:44,rx:7,
+      fill:k===4?"rgba(61,214,140,.3)":"rgba(76,141,255,.28)",
+      stroke:k===4?C.green:C.blue,"stroke-width":1.8,class:"p"});
+    b.style.opacity=0;setTimeout(()=>b.style.opacity=1,20);
+    const t=E("text",{x:X0+w+16,y:180+k*62,fill:k===4?C.green:C.blue,"font-family":"IBM Plex Mono",
+      "font-size":16,"text-anchor":"start",class:"p"});
+    t.textContent=["n","n/2","n/4","n/8","n/16"][k];bars.push(b)});
+  at(5000,()=>fadeUp(label(480,490,"how many halvings until one element is left?",{size:17}),0));
+ }},
+{s:"CORE 3 · WHY LOG N",t:"6:18",vo:"Start with n. After one step, n over two. After two steps, n over four. After k steps, n over two to the k.",
+ vis:"Sequence writing beneath the halving bars.",act:"Each expression writes as its bar appears.",hold:"1400ms",dur:6600,
+ build(){
+  const W=680,X0=150;
+  const S=["n","n / 2","n / 4","n / 8","n / 2\u1d4f"];
+  for(let k=0;k<5;k++)at(500+k*800,()=>{
+    const w=k<4?W/Math.pow(2,k):W/24;
+    const b=E("rect",{x:X0,y:130+k*66,width:w,height:46,rx:7,
+      fill:k===4?"rgba(255,201,77,.26)":"rgba(76,141,255,.24)",
+      stroke:k===4?C.yellow:C.blue,"stroke-width":1.8,class:"p"});
+    b.style.opacity=0;setTimeout(()=>b.style.opacity=1,20);
+    const t=label(X0+w+20,160+k*66,S[k],{fill:k===4?C.yellow:C.blue,size:20,f:"IBM Plex Mono",anchor:"start"});
+    t.style.opacity=0;setTimeout(()=>t.style.opacity=1,180);
+    const s=label(X0-20,160+k*66,k===4?"step k":"step "+k,{fill:"var(--dim)",size:13,f:"IBM Plex Mono",anchor:"end"});
+    s.style.opacity=0;setTimeout(()=>s.style.opacity=1,180)});
+  at(4800,()=>fadeUp(label(480,490,"after k steps:   n / 2\u1d4f",{fill:C.yellow,size:26,f:"IBM Plex Mono"}),0));
+ }},
+{s:"CORE 3 · WHY LOG N",t:"6:35",vo:"Stop when that reaches one. So n over two to the k equals one, meaning two to the k equals n — and therefore k equals log n, base two.",
+ vis:"Three-line derivation.",act:"Lines write, 500ms apart; final k = log₂n in green.",hold:"1600ms",dur:7000,
+ build(){
+  label(480,90,"THE DERIVATION",{fill:C.yellow,ls:"0.3em",size:14});
+  const S=[["n / 2ᵏ   =   1","var(--text)"],["2ᵏ   =   n","var(--text)"],["k   =   log₂ n",C.green]];
+  S.forEach((s,i)=>at(600+i*1100,()=>{
+    const t=label(480,190+i*90,s[0],{fill:s[1],size:i===2?40:32,f:"IBM Plex Mono"});
+    t.style.opacity=0;setTimeout(()=>t.style.opacity=1,20)}));
+  at(1500,()=>fadeUp(label(760,190,"stop when one element is left",{fill:"var(--dim)",size:13,anchor:"start"}),0));
+  at(2600,()=>fadeUp(label(760,280,"cross-multiply",{fill:"var(--dim)",size:13,anchor:"start"}),0));
+  at(3900,()=>fadeUp(label(760,370,"take log₂ of both sides",{fill:"var(--dim)",size:13,anchor:"start"}),0));
+  at(4900,()=>{const c=chip(370,440,"O(log n)",{w:220,stroke:C.green,tf:C.green});
+    c.rect.setAttribute("height",64);c.txt.setAttribute("y",41);c.txt.setAttribute("font-size",26);
+    c.style.opacity=0;setTimeout(()=>c.style.opacity=1,20)});
+ }},
+{s:"CORE 3 · WHY LOG N",t:"6:52",vo:"That's the whole derivation, and it's a standard exam question. Two lines of algebra.",
+ vis:"Derivation holds.",act:"Hold.",hold:"1100ms",dur:5000,
+ build(){
+  const P=panel(200,140,560,240,{stroke:C.green});
+  label(480,200,"n / 2ᵏ   =   1",{fill:"var(--text)",size:30,f:"IBM Plex Mono"});
+  label(480,262,"2ᵏ   =   n",{fill:"var(--text)",size:30,f:"IBM Plex Mono"});
+  label(480,330,"k   =   log₂ n",{fill:C.green,size:36,f:"IBM Plex Mono"});
+  at(1200,()=>fadeUp(label(480,430,"two lines of algebra",{size:18}),0));
+  at(2200,()=>fadeUp(label(480,480,"and a standard exam question — know it cold",{fill:C.yellow,size:16}),0));
+ }},
+{s:"CORE 3 · WHY LOG N",t:"7:02",vo:"Feel the numbers. A thousand elements: ten comparisons. A million: twenty. A billion: thirty. Each time you multiply the data by a thousand, you add ten comparisons.",
+ vis:"Table filling with those four rows.",act:"Rows fill; the right column barely changes while the left explodes.",hold:"1600ms",dur:7600,
+ build(){
+  const T=dtable(160,120,640,4,["ELEMENTS","LINEAR","BINARY"],[130,340,530],{rh:66});
+  const R=[["10","10","4"],["1,000","1,000","10"],["1,000,000","1,000,000","20"],["1,000,000,000","1,000,000,000","30"]];
+  R.forEach((r,i)=>at(600+i*900,()=>{
+    T.cell(i,0,r[0],"var(--text)",18);T.cell(i,1,r[1],C.red,18);T.cell(i,2,r[2],C.green,26)}));
+  at(4600,()=>fadeUp(label(480,450,"×1,000 the data  →  +10 comparisons",{fill:C.green,size:20}),0));
+  at(5600,()=>fadeUp(label(480,506,"that is what logarithmic actually feels like",{size:15}),0));
+ }},
+{s:"CORE 3 · WHY LOG N",t:"7:18",vo:"Best case is one comparison — the target is at the first midpoint. Worst and average are both log n. Space is O of one iteratively, O of log n recursively, because of the frames.",
+ vis:"Chip set: Ω(1), O(log n), O(1) / O(log n) space.",act:"Chips stagger in.",hold:"1500ms",dur:6600,
+ build(){
+  label(480,90,"BINARY SEARCH · THE FULL PICTURE",{fill:C.yellow,ls:"0.14em",size:14});
+  const D=[["Best","Ω(1)",C.green,"target is the first midpoint"],
+           ["Worst / Average","O(log n)",C.yellow,"halving all the way down"],
+           ["Space, iterative","O(1)",C.green,"two index variables"],
+           ["Space, recursive","O(log n)",C.red,"one frame per halving"]];
+  D.forEach((d,i)=>at(400+i*800,()=>{
+    const p=panel(110,130+i*88,740,72,{stroke:d[2]});p.style.opacity=0;setTimeout(()=>p.style.opacity=1,20);
+    label(150,177+i*88,d[0],{fill:"var(--text)",size:18,anchor:"start",f:"Space Grotesk",w:500});
+    label(560,178+i*88,d[1],{fill:d[2],size:24,f:"IBM Plex Mono"});
+    label(820,178+i*88,d[3],{size:12,anchor:"end"})}));
+  at(4400,()=>fadeUp(label(480,500,"the recursive version pays for its own frames",{fill:C.red,size:15}),0));
+ }},
+{s:"CORE 4 · MISTAKES",t:"7:30",vo:"Three implementation mistakes. One: computing mid as low plus high over two can overflow on large arrays. The safe form is low plus, bracket, high minus low, over two.",
+ vis:"Two expressions, one struck red, one green.",act:"(low+high)/2 strikes through; low + (high-low)/2 writes green.",hold:"1500ms",dur:7000,
+ build(){
+  label(480,90,"MISTAKE 1 · OVERFLOW",{fill:C.red,ls:"0.22em",size:14});
+  const A=panel(140,140,680,110,{stroke:C.red});
+  const a=label(480,205,"mid = (low + high) / 2",{fill:"var(--text)",size:28,f:"IBM Plex Mono"});
+  at(900,()=>{const s=line(200,196,760,196,{stroke:C.red,sw:4});drawIn(s,500);
+    a.setAttribute("fill",C.red)});
+  at(1800,()=>fadeUp(label(480,290,"low + high can exceed int range",{fill:C.red,size:17}),0));
+  at(2900,()=>{const B=panel(140,330,680,110,{stroke:C.green});B.style.opacity=0;setTimeout(()=>B.style.opacity=1,20)});
+  at(3300,()=>{const T=terms(480,395,[{t:"mid = low + ",c:C.green},{t:"(high − low)",c:C.yellow},{t:" / 2",c:C.green}],26);
+    T.forEach((t,i)=>{t.style.opacity=0;setTimeout(()=>t.style.opacity=1,i*300)})});
+  at(4800,()=>fadeUp(label(480,490,"same value · can never overflow",{fill:C.green,size:17}),0));
+ }},
+{s:"CORE 4 · MISTAKES",t:"7:48",vo:"Two: writing low equals mid instead of mid plus one. If the target isn't there, low never moves past mid and you loop forever.",
+ vis:"Two markers stuck at the same position, cycling.",act:"Markers oscillate in place; region flashes red with an infinite label.",hold:"1400ms",dur:6800,
+ build(){
+  label(480,90,"MISTAKE 2 · THE MISSING + 1",{fill:C.red,ls:"0.2em",size:14});
+  const A=panel(80,130,360,90,{stroke:C.red});
+  label(260,185,"low = mid",{fill:C.red,size:24,f:"IBM Plex Mono"});
+  const B=panel(520,130,360,90,{stroke:C.green});
+  label(700,185,"low = mid + 1",{fill:C.green,size:24,f:"IBM Plex Mono"});
+  const r=arow([2,5],400,270,84,{idx:true,h:66});
+  const lo=imark(r.cx(0),360,"low",C.blue,{down:true});
+  const mi=imark(r.cx(0),260,"mid",C.yellow);
+  at(1200,()=>{for(let k=0;k<6;k++)setTimeout(()=>{
+    r.tint(0,k%2?C.yellow:C.red);
+    lo.style.opacity=k%2?1:.4},1200+k*400)});
+  at(4000,()=>fadeUp(label(480,440,"low never moves past mid",{fill:C.red,size:19}),0));
+  at(4800,()=>fadeUp(label(480,490,"INFINITE LOOP",{fill:C.red,size:26,f:"Space Grotesk",w:700,ls:"0.1em"}),0));
+ }},
+{s:"CORE 4 · MISTAKES",t:"8:02",vo:"Three: using less-than instead of less-than-or-equal in the loop condition. That misses the case where one element remains — so a target at the boundary is reported as absent.",
+ vis:"Single remaining cell holding the target.",act:"Loop exits without checking it; cell flashes red.",hold:"1400ms",dur:6800,
+ build(){
+  label(480,90,"MISTAKE 3 · THE MISSING =",{fill:C.red,ls:"0.2em",size:14});
+  const A=panel(80,130,360,90,{stroke:C.red});
+  label(260,185,"while (low < high)",{fill:C.red,size:21,f:"IBM Plex Mono"});
+  const B=panel(520,130,360,90,{stroke:C.green});
+  label(700,185,"while (low <= high)",{fill:C.green,size:21,f:"IBM Plex Mono"});
+  const r=arow([23],440,280,90,{h:76});
+  at(700,()=>fadeUp(label(480,270,"one element left — and it IS the target",{fill:C.yellow,size:15}),0));
+  at(1600,()=>{imark(485,380,"low = high",C.blue,{down:true})});
+  at(2600,()=>{r.tint(0,C.red);
+    fadeUp(label(480,460,"low < high is false → loop exits",{fill:C.red,size:18}),0)});
+  at(3800,()=>fadeUp(label(480,505,"never checked. reported as absent.",{fill:C.red,size:18}),0));
+ }},
+{s:"CORE 4 · MISTAKES",t:"8:18",vo:"And when does linear actually win? Three cases. Small arrays, where the overhead outweighs the halving. Unsorted data, where binary isn't legal at all. And linked lists — where you can't jump to the middle, so the halving is impossible.",
+ vis:"Three panels: small array, scrambled array, node chain.",act:"Each panel lights green in turn.",hold:"1600ms",dur:7600,
+ build(){
+  label(480,90,"WHEN LINEAR ACTUALLY WINS",{fill:C.green,ls:"0.16em",size:14});
+  const P=[["Small arrays","the overhead beats the halving"],
+           ["Unsorted data","binary isn't legal at all"],
+           ["Linked lists","you can't jump to the middle"]];
+  const ps=P.map((p,i)=>{const g=panel(30+i*310,140,290,240,{stroke:"var(--line)"});g.style.opacity=0;
+    at(300+i*250,()=>g.style.opacity=1);return g});
+  at(1400,()=>{ps[0].rect.setAttribute("stroke",C.green);
+    for(let k=0;k<4;k++)cell(60+k*62,200,{w:52,h:52,stroke:C.green});
+    label(175,300,P[0][0],{fill:"var(--text)",size:17,f:"Space Grotesk",w:500});
+    label(175,332,P[0][1],{size:12})});
+  at(2900,()=>{ps[1].rect.setAttribute("stroke",C.green);
+    [7,2,9,4].forEach((v,k)=>cell(370+k*62,200,{w:52,h:52,label:v,stroke:C.green}));
+    label(485,300,P[1][0],{fill:"var(--text)",size:17,f:"Space Grotesk",w:500});
+    label(485,332,P[1][1],{size:12})});
+  at(4400,()=>{ps[2].rect.setAttribute("stroke",C.green);
+    for(let k=0;k<3;k++){cell(680+k*70,204,{w:46,h:44,stroke:C.green});
+      if(k<2)arrow(728+k*70,226,748+k*70,226,{stroke:C.green})}
+    label(795,300,P[2][0],{fill:"var(--text)",size:17,f:"Space Grotesk",w:500});
+    label(795,332,P[2][1],{size:12})});
+  at(6000,()=>fadeUp(label(480,450,"three real cases — not edge cases",{size:16}),0));
+ }},
+{s:"CORE 4 · MISTAKES",t:"8:35",vo:"That last one matters more than it sounds. Binary search doesn't need sorted data alone — it needs random access. It's an array algorithm, and video twenty-two will show you why linked lists can't have it.",
+ vis:"Node chain with an attempted jump to the middle.",act:"Jump arrow draws and bounces back red.",hold:"1500ms",dur:7000,
+ build(){
+  label(480,100,"IT NEEDS RANDOM ACCESS",{fill:C.red,ls:"0.18em",size:14});
+  const X=i=>90+i*118;
+  for(let i=0;i<7;i++){cell(X(i),240,{w:86,h:76,label:[2,5,8,12,16,23,38][i],stroke:C.blue});
+    if(i<6)arrow(X(i)+90,278,X(i)+114,278,{stroke:C.blue})}
+  at(900,()=>fadeUp(label(480,190,"jump straight to the middle?",{fill:C.yellow,size:17}),0));
+  at(1700,()=>{const p=E("path",{d:"M133 224 C 240 130, 400 130, 476 224",stroke:C.yellow,"stroke-width":3,
+    fill:"none","marker-end":"url(#ah)",class:"p"});drawIn2(p,700)});
+  at(2600,()=>{const x=line(280,140,340,200,{stroke:C.red,sw:5});drawIn(x,250);
+    const y=line(340,140,280,200,{stroke:C.red,sw:5});drawIn(y,250,120)});
+  at(3400,()=>fadeUp(label(480,380,"you can only follow pointers, one at a time",{fill:C.red,size:17}),0));
+  at(4400,()=>fadeUp(label(480,440,"binary search is an ARRAY algorithm",{fill:C.yellow,size:19}),0));
+  at(5400,()=>fadeUp(label(480,500,"video 22 shows you exactly why",{size:14}),0));
+ }},
+{s:"CLOSE",t:"8:45",vo:"Recap. Linear search: works on anything, O of n, O of one space, and absent costs the same as last. Binary search: needs sorted data and random access, halves the space each comparison, O of log n. The derivation is n over two-to-the-k equals one. Watch the mid calculation, the mid plus one, and the less-than-or-equal.",
+ vis:"Five-item summary card.",act:"Instant draw, no stagger.",hold:"2200ms",dur:7800,
+ build(){
+  label(480,58,"RECAP",{fill:C.yellow,ls:"0.3em",size:13});
+  const D=[["01","Linear: works on anything","O(n) time · O(1) space · absent costs the same as last"],
+           ["02","Binary: sorted AND random access","not just sorted — it must be an array"],
+           ["03","Each comparison halves the space","n / 2ᵏ = 1  →  k = log₂ n"],
+           ["04","O(log n): a billion elements, 30 checks","×1,000 the data adds 10 comparisons"],
+           ["05","Three traps","(low+high) overflow · mid+1 · low <= high"]];
+  D.forEach((d,i)=>{const y=90+i*88;
+    panel(70,y,820,74);
+    label(102,y+46,d[0],{fill:C.yellow,size:14,anchor:"start",f:"IBM Plex Mono"});
+    label(146,y+34,d[1],{fill:"var(--text)",size:18,anchor:"start",f:"Space Grotesk",w:500});
+    label(146,y+58,d[2],{size:12.5,anchor:"start"})});
+ }},
+{s:"CLOSE",t:"9:20",vo:"Exam question: an array holds sixteen sorted elements. State the maximum number of comparisons binary search needs, and list the exact sequence of mid indices visited when searching for an element that isn't present. Pause and work it through.",
+ vis:"Question card.",act:"Card slides up.",hold:"2600ms",dur:7400,
+ build(){
+  const g=G({class:"p"});move(g,140,560);
+  E("rect",{width:680,height:340,rx:16,fill:"#141B25",stroke:C.yellow,"stroke-width":2},g);
+  const t1=E("text",{x:36,y:50,fill:C.yellow,"font-family":"IBM Plex Mono","font-size":12,"letter-spacing":"0.24em"},g);
+  t1.textContent="EXAM QUESTION · 6 MARKS";
+  const t2=E("text",{x:36,y:96,fill:"var(--text)","font-family":"Space Grotesk","font-size":22,"font-weight":500},g);
+  t2.textContent="A sorted array holds 16 elements.";
+  E("rect",{x:36,y:120,width:608,height:132,rx:8,fill:"#0F151E",stroke:"var(--line)","stroke-width":1.5},g);
+  ["(a)  Maximum comparisons binary search needs?","(b)  List the exact sequence of mid indices","      visited when the target is NOT present."].forEach((s,i)=>{
+    const t=E("text",{x:58,y:156+i*36,fill:"#B9C4D2","font-family":"IBM Plex Mono","font-size":15},g);t.textContent=s});
+  const t3=E("text",{x:36,y:300,fill:"var(--dim)","font-family":"IBM Plex Mono","font-size":14},g);
+  t3.textContent="⏸  Pause and work it through.";
+  at(300,()=>move(g,140,105));
+  at(4200,()=>{const bar2=E("rect",{x:176,y:460,width:0,height:4,rx:2,fill:C.yellow});
+    bar2.style.transition="width 2.6s linear";setTimeout(()=>bar2.setAttribute("width",608),30)});
+ }},
+{s:"CLOSE",t:"9:40",vo:"Next video: bubble sort — the slowest sort on the syllabus, and the one that teaches you the most about how sorting works.",
+ vis:"End card.",act:"Fade.",hold:"End.",dur:6400,
+ build(){
+  const l=label(110,200,"NEXT",{fill:"var(--dim)",size:14,anchor:"start",ls:"0.3em"});
+  const a=label(110,262,"Bubble Sort",{fill:"var(--text)",size:42,f:"Space Grotesk",w:700,anchor:"start"});
+  const b=label(110,306,"the slowest sort on the syllabus —",{fill:"var(--dim)",size:17,anchor:"start"});
+  const b2=label(110,332,"and the one that teaches you the most",{fill:"var(--dim)",size:17,anchor:"start"});
+  const c=label(110,392,"VIDEO 15 · UNIT 4",{fill:C.yellow,size:13,anchor:"start",ls:"0.16em"});
+  [l,a,b,b2,c].forEach((n,i)=>{n.style.opacity=0;at(200+i*160,()=>n.style.opacity=1)});
+  const g=G({class:"p"});move(g,570,160);g.style.opacity=0;
+  E("rect",{width:330,height:210,rx:12,fill:"#101722",stroke:"var(--line)","stroke-width":1.5},g);
+  [40,70,25,90,55,80].forEach((h,i)=>
+    E("rect",{x:30+i*48,y:170-h,width:38,height:h,rx:4,fill:"#161E29",
+      stroke:i<2?C.yellow:"#2C3644","stroke-width":1.6},g));
+  const t=E("text",{x:165,y:196,fill:C.yellow,"font-family":"IBM Plex Mono","font-size":13,"text-anchor":"middle"},g);
+  t.textContent="compare · swap · repeat";
+  at(1100,()=>g.style.opacity=1);
+  at(4400,()=>fadeUp(label(480,500,"SUBSCRIBE · UNIT 4 CONTINUES",{size:12,ls:"0.2em"}),0));
+ }}
+];
+
+/* small helper used by beat 1 for the check path */
+function drawIn2(p,ms){const len=p.getTotalLength();p.style.strokeDasharray=len;p.style.strokeDashoffset=len;
+  requestAnimationFrame(()=>{p.style.transition=`stroke-dashoffset ${ms}ms ease`;p.style.strokeDashoffset=0})}
+
+/* ── runner ── */
+let idx=0,elapsed=0,playing=false,rate=1,queue=[],last=0;
+const tickrow=document.getElementById("tickrow"),secrow=document.getElementById("secrow");
+const total=BEATS.reduce((a,b)=>a+b.dur,0);
+BEATS.forEach((b,i)=>{const t=document.createElement("button");t.className="tick";
+  t.style.flex=b.dur;t.innerHTML='<i></i><span>'+(i+1)+'</span>';
+  t.title="Beat "+(i+1)+" — "+b.s;t.onclick=()=>go(i,playing);tickrow.appendChild(t)});
+let cur=null;BEATS.forEach(b=>{if(!cur||cur.s!==b.s){cur={s:b.s,d:0};const el=document.createElement("div");el.className="sec";el.textContent=b.s;el.dataset.s=b.s;secrow.appendChild(el)}
+  cur.d+=b.dur;secrow.lastChild.style.flex=cur.d});
+
+function go(i,autoplay){
+  idx=Math.max(0,Math.min(BEATS.length-1,i));elapsed=0;queue=[];
+  clearStage();const b=BEATS[idx];
+  at=(ms,fn)=>queue.push({ms,fn,done:false});
+  b.build();
+  document.getElementById("bn").textContent=String(idx+1).padStart(2,"0");
+  document.getElementById("bt").textContent=b.t;
+  document.getElementById("f-vo").textContent=b.vo;
+  document.getElementById("f-vis").textContent=b.vis;
+  document.getElementById("f-act").textContent=b.act;
+  document.getElementById("f-hold").textContent=b.hold;
+  [...tickrow.children].forEach((t,k)=>{t.classList.toggle("now",k===idx);t.classList.toggle("done",k<idx)});
+  playing=!!autoplay;paint();
+}
+function paint(){document.getElementById("play").textContent=playing?"❚❚ PAUSE":"▶ PLAY";
+  const t=tickrow.children[idx];t.querySelector("i").style.transform=`scaleX(${elapsed/BEATS[idx].dur})`}
+function frame(ts){const dt=Math.min(64,ts-(last||ts));last=ts;
+  if(playing){elapsed+=dt*rate;
+    queue.forEach(q=>{if(!q.done&&elapsed>=q.ms){q.done=true;q.fn()}});
+    if(elapsed>=BEATS[idx].dur){if(idx<BEATS.length-1)go(idx+1,true);else{playing=false;elapsed=BEATS[idx].dur}}
+    paint()}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+document.getElementById("play").onclick=()=>{if(!playing&&elapsed>=BEATS[idx].dur)go(idx,true);else{playing=!playing;paint()}};
+document.getElementById("next").onclick=()=>go(idx+1,playing);
+document.getElementById("prev").onclick=()=>go(idx-1,playing);
+document.getElementById("replay").onclick=()=>go(idx,true);
+document.querySelectorAll(".rate button").forEach(b=>b.onclick=()=>{rate=parseFloat(b.dataset.r);
+  document.querySelectorAll(".rate button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+addEventListener("keydown",e=>{if(e.target.tagName==="BUTTON"&&e.key===" ")return;
+  if(e.key===" "){e.preventDefault();document.getElementById("play").click()}
+  if(e.key==="ArrowRight")go(idx+1,playing);if(e.key==="ArrowLeft")go(idx-1,playing);
+  if(e.key.toLowerCase()==="r")go(idx,true)});
+
+go(0,false);
+</script>
+</body>
+</html>

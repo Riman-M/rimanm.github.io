@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video 13 — Recursion vs Iteration, and How to Remove It · Animatic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#080A0D; --panel:#0D1116; --stage:#12161C; --line:#1E252E;
+  --cellf:#28313D; --cells:#3B4756;
+  --blue:#4C8DFF; --green:#3DD68C; --red:#FF6B6B; --yellow:#FFC94D;
+  --text:#E7ECF3; --dim:#7C8899; --faint:#4A5464;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --disp:'Space Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--text);font-family:var(--disp)}
+body{padding:18px 16px 60px;max-width:1180px;margin:0 auto}
+
+/* ── masthead ── */
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.slate{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--ink);background:var(--yellow);padding:3px 8px;border-radius:3px;font-weight:600}
+h1{font-size:clamp(19px,4vw,27px);font-weight:700;letter-spacing:-.02em;margin:0}
+.meta{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.06em;margin-left:auto}
+
+/* ── stage ── */
+.stagewrap{margin-top:14px;position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--stage)}
+svg#stage{display:block;width:100%;height:auto;background:
+  linear-gradient(rgba(76,141,255,.035) 1px,transparent 1px) 0 0/100% 36px,
+  linear-gradient(90deg,rgba(76,141,255,.035) 1px,transparent 1px) 0 0/36px 100%,
+  var(--stage)}
+.badge{position:absolute;top:10px;left:12px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--faint)}
+.badge b{color:var(--blue);font-weight:600}
+
+/* ── ruler (signature) ── */
+.ruler{margin-top:12px}
+.secrow,.tickrow{display:flex;gap:2px}
+.secrow{margin-bottom:5px}
+.sec{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--faint);border-top:1px solid var(--line);padding-top:4px;overflow:hidden;white-space:nowrap}
+.tick{height:26px;background:#131922;border:0;padding:0;border-radius:2px;position:relative;cursor:pointer;overflow:hidden}
+.tick:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tick i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:var(--faint)}
+.tick.done i{transform:scaleX(1)}
+.tick.now i{background:var(--blue)}
+.tick span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-size:9px;color:var(--dim)}
+.tick.now span{color:#fff}
+
+/* ── transport ── */
+.transport{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+button.ctl{font-family:var(--mono);font-size:12px;color:var(--text);background:#131922;border:1px solid var(--line);border-radius:6px;padding:9px 13px;cursor:pointer}
+button.ctl:hover{border-color:var(--faint)}
+button.ctl:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.ctl.primary{background:var(--blue);color:#06101F;border-color:var(--blue);font-weight:600;min-width:96px}
+.rate{margin-left:auto;display:flex;gap:2px}
+.rate button{padding:9px 10px}
+.rate button[aria-pressed="true"]{background:#1B2431;border-color:var(--faint);color:var(--yellow)}
+
+/* ── spec sheet ── */
+.spec{margin-top:18px;display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+.vo{border-left:2px solid var(--yellow);padding:2px 0 2px 14px}
+.vo .lab,.fld .lab{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--dim)}
+.vo p{margin:6px 0 0;font-size:clamp(16px,2.4vw,20px);line-height:1.45;letter-spacing:-.01em}
+.fields{display:grid;gap:10px}
+.fld{border-left:1px solid var(--line);padding-left:14px}
+.fld p{margin:4px 0 0;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:#B9C4D2}
+.fld.hold p{color:var(--green)}
+footer{margin-top:26px;border-top:1px solid var(--line);padding-top:12px;font-family:var(--mono);font-size:11px;color:var(--faint);line-height:1.7}
+@media(max-width:760px){.spec{grid-template-columns:1fr}.meta{margin-left:0;width:100%}.tick span{display:none}}
+
+/* ── stage element transitions ── */
+.p{transition:transform .55s cubic-bezier(.2,.8,.25,1),opacity .4s ease,fill .3s ease,stroke .3s ease}
+.fast{transition:transform .25s ease,opacity .2s ease,fill .12s ease}
+.q{transition:none}
+@keyframes shake{0%,100%{transform:translate(var(--tx),var(--ty))}25%{transform:translate(calc(var(--tx) - 7px),var(--ty))}75%{transform:translate(calc(var(--tx) + 7px),var(--ty))}}
+.shake{animation:shake .28s 2}
+@media(prefers-reduced-motion:reduce){.p,.fast{transition-duration:.01ms}}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="slate">VID 13</span>
+  <h1>Recursion vs Iteration, and How to Remove It</h1>
+  <span class="meta">UNIT 3 · TARGET 10:00 · 36 BEATS · UNIT 3 FINALE</span>
+</header>
+
+<div class="stagewrap">
+  <svg id="stage" viewBox="0 0 960 540" role="img" aria-label="Animation stage"></svg>
+  <div class="badge">BEAT <b id="bn">01</b> · <span id="bt">0:00</span></div>
+</div>
+
+<div class="ruler">
+  <div class="secrow" id="secrow"></div>
+  <div class="tickrow" id="tickrow"></div>
+</div>
+
+<div class="transport">
+  <button class="ctl" id="prev" aria-label="Previous beat">◀ PREV</button>
+  <button class="ctl primary" id="play">▶ PLAY</button>
+  <button class="ctl" id="next" aria-label="Next beat">NEXT ▶</button>
+  <button class="ctl" id="replay">↻ BEAT</button>
+  <div class="rate" role="group" aria-label="Playback rate">
+    <button class="ctl" data-r="0.5">.5×</button>
+    <button class="ctl" data-r="1" aria-pressed="true">1×</button>
+    <button class="ctl" data-r="2">2×</button>
+  </div>
+</div>
+
+<div class="spec">
+  <div class="vo"><span class="lab">VO</span><p id="f-vo"></p></div>
+  <div class="fields">
+    <div class="fld"><span class="lab">VIS</span><p id="f-vis"></p></div>
+    <div class="fld"><span class="lab">ACT</span><p id="f-act"></p></div>
+    <div class="fld hold"><span class="lab">HOLD</span><p id="f-hold"></p></div>
+  </div>
+</div>
+
+<footer>
+  ANIMATIC RUNS AT STORYBOARD PACE — REAL CUT IS TIMED TO VO (10:00).<br>
+  KEYS: SPACE PLAY/PAUSE · ← → STEP BEAT · R REPLAY BEAT.<br>
+  THIS FILE IS THE FORMAT SPEC. CLONE FOR VIDEOS 02–48; REPLACE THE BEATS ARRAY ONLY.
+</footer>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const stage=document.getElementById("stage");
+let layer=document.createElementNS(NS,"g");stage.appendChild(layer);
+
+/* ── primitive kit ── */
+function E(t,a={},p){const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);(p||layer).appendChild(n);return n}
+function G(a={},p){return E("g",a,p)}
+function move(n,x,y){n.style.setProperty("--tx",x+"px");n.style.setProperty("--ty",y+"px");n.style.transform=`translate(${x}px,${y}px)`}
+function cell(x,y,o={}){const w=o.w||46,h=o.h||46;
+  const g=G({class:o.cls||"p"});move(g,x,y);
+  const r=E("rect",{width:w,height:h,rx:o.rx??9,fill:o.fill||"var(--cellf)",stroke:o.stroke||"var(--cells)","stroke-width":1.5,class:o.cls||"p"},g);
+  if(o.label!=null)E("text",{x:w/2,y:h/2+5,fill:o.tf||"var(--dim)","font-family":"IBM Plex Mono","font-size":13,"text-anchor":"middle"},g).textContent=o.label;
+  g.rect=r;g.opacity=v=>g.style.opacity=v;return g}
+function label(x,y,s,o={}){const t=E("text",{x,y,fill:o.fill||"var(--dim)","font-family":o.f||"IBM Plex Mono","font-size":o.size||13,"text-anchor":o.anchor||"middle","letter-spacing":o.ls||0,class:o.cls||"p","font-weight":o.w||400},o.p);t.textContent=s;if(o.o!=null)t.style.opacity=o.o;return t}
+function line(x1,y1,x2,y2,o={}){return E("line",{x1,y1,x2,y2,stroke:o.stroke||"var(--cells)","stroke-width":o.sw||2,"stroke-linecap":"round",class:"p",...(o.attrs||{})})}
+function drawIn(l,ms,delay){const len=Math.hypot(l.x2.baseVal.value-l.x1.baseVal.value,l.y2.baseVal.value-l.y1.baseVal.value);
+  l.style.strokeDasharray=len;l.style.strokeDashoffset=len;l.style.transition="none";
+  requestAnimationFrame(()=>{l.style.transition=`stroke-dashoffset ${ms||420}ms cubic-bezier(.3,.7,.3,1) ${delay||0}ms, stroke .3s`;l.style.strokeDashoffset=0});return l}
+function arrow(x1,y1,x2,y2,o={}){const l=line(x1,y1,x2,y2,o);l.setAttribute("marker-end","url(#ah)");return l}
+function chip(x,y,s,o={}){const g=G({class:"p"});move(g,x,y);const w=o.w||(s.length*8.4+22);
+  const r=E("rect",{width:w,height:28,rx:14,fill:o.fill||"#1A2230",stroke:o.stroke||"var(--line)","stroke-width":1.5,class:"p"},g);
+  const t=E("text",{x:w/2,y:19,fill:o.tf||"var(--text)","font-family":"IBM Plex Mono","font-size":12,"text-anchor":"middle",class:"p"},g);t.textContent=s;
+  g.rect=r;g.txt=t;g.w=w;return g}
+function nodeBox(x,y,s,o={}){const g=G({class:"p"});move(g,x,y);const w=o.w||64,h=o.h||44;
+  const r=E("rect",{width:w,height:h,rx:8,fill:"#1B2431",stroke:o.stroke||"var(--cells)","stroke-width":1.8,class:"p"},g);
+  const t=E("text",{x:w/2,y:h/2+5,fill:"var(--text)","font-family":"IBM Plex Mono","font-size":14,"text-anchor":"middle",class:"p"},g);t.textContent=s;
+  g.rect=r;g.txt=t;return g}
+function circleNode(cx,cy,s,o={}){const g=G({class:"p"});
+  const c=E("circle",{cx,cy,r:o.r||24,fill:"#1B2431",stroke:o.stroke||"var(--cells)","stroke-width":1.8,class:"p"},g);
+  const t=E("text",{x:cx,y:cy+5,fill:"var(--text)","font-family":"IBM Plex Mono","font-size":13,"text-anchor":"middle",class:"p"},g);t.textContent=s;
+  g.c=c;g.txt=t;return g}
+function fadeUp(n,d){n.style.opacity=0;setTimeout(()=>n.style.opacity=1,d||0);return n}
+function defs(){const d=E("defs",{});const m=E("marker",{id:"ah",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto-start-reverse"},d);
+  E("path",{d:"M0 0 L10 5 L0 10 z",fill:"var(--cells)"},m)}
+function clearStage(){layer.remove();layer=document.createElementNS(NS,"g");stage.appendChild(layer);defs()}
+const C={blue:"var(--blue)",green:"var(--green)",red:"var(--red)",yellow:"var(--yellow)",grey:"var(--cellf)"};
+
+/* ── beats ── */
+let at; // scheduler injected per beat
+
+/* ── extra primitives for Video 13 ── */
+function panel(x,y,w,h,o={}){const g=G({class:"p"});move(g,x,y);
+  const r=E("rect",{width:w,height:h,rx:10,fill:o.fill||"#131A24",stroke:o.stroke||"var(--line)","stroke-width":o.sw||1.5,class:"p"},g);
+  g.rect=r;g.w=w;g.h=h;return g}
+function code(g,lines,o={}){const out=[];lines.forEach((s,i)=>{
+  const n=E("text",{x:o.x||18,y:(o.y||36)+i*(o.lh||28),fill:o.fill||"#B9C4D2","font-family":"IBM Plex Mono","font-size":o.size||13,class:"p"},g);
+  n.textContent=s;out.push(n)});return out}
+function bracket(x1,x2,y,txt,col,o={}){const g=G({class:"p"});const d=o.down?-1:1;
+  E("path",{d:`M${x1} ${y} v${-10*d} H${x2} v${10*d}`,stroke:col,"stroke-width":2,fill:"none",class:"p"},g);
+  const t=E("text",{x:(x1+x2)/2,y:y-16*d+(o.down?14:0),fill:col,"font-family":"IBM Plex Mono",
+    "font-size":o.size||13,"text-anchor":"middle",class:"p"},g);t.textContent=txt;g.txt=t;return g}
+function vbracket(y1,y2,x,txt,col,o={}){const g=G({class:"p"});const s=o.left?-1:1;
+  E("path",{d:`M${x} ${y1} h${10*s} V${y2} h${-10*s}`,stroke:col,"stroke-width":2,fill:"none",class:"p"},g);
+  const t=E("text",{x:x+22*s,y:(y1+y2)/2+5,fill:col,"font-family":"IBM Plex Mono","font-size":o.size||13,
+    "text-anchor":o.left?"end":"start",class:"p"},g);t.textContent=txt;g.txt=t;return g}
+function bar(x,y,w,col){const r=E("rect",{x,y,width:w,height:0,rx:6,fill:col,class:"p"});
+  r.grow=(h,ms)=>{r.style.transition=`height ${ms||900}ms ease, y ${ms||900}ms ease, fill .4s`;
+    r.setAttribute("height",h);r.setAttribute("y",y-h)};return r}
+function fplate(x,y,w,h,ntxt,col,o={}){const g=G({class:"p"});move(g,x,y);
+  const r=E("rect",{width:w,height:h,rx:8,fill:"#1B2431",stroke:col,"stroke-width":1.8,class:"p"},g);
+  const t=E("text",{x:w/2,y:h/2+6,fill:col,"font-family":"IBM Plex Mono","font-size":o.size||14,"text-anchor":"middle",class:"p"},g);
+  t.textContent=ntxt;g.rect=r;g.txt=t;
+  g.tint=c=>{r.setAttribute("stroke",c);t.setAttribute("fill",c);
+    r.setAttribute("fill",c===C.green?"#122A21":c===C.red?"#2A1618":"#1B2431")};
+  return g}
+function outstrip(x,y,n,col,o={}){const g=G({class:"p"});const cells=[],vals=[];
+  for(let i=0;i<n;i++){
+    const r=E("rect",{x:x+i*(o.w||62),y,width:(o.w||62)-8,height:o.h||56,rx:7,fill:"#101720",
+      stroke:"var(--line)","stroke-width":1.4,"stroke-dasharray":"4 4",class:"fast"},g);
+    const t=E("text",{x:x+i*(o.w||62)+((o.w||62)-8)/2,y:y+(o.h||56)/2+8,fill:col,
+      "font-family":"IBM Plex Mono","font-size":o.size||24,"text-anchor":"middle",class:"fast"},g);
+    t.textContent="";cells.push(r);vals.push(t)}
+  g.put=(i,v)=>{vals[i].textContent=v;cells[i].setAttribute("stroke",col);
+    cells[i].setAttribute("stroke-dasharray","none");
+    cells[i].setAttribute("fill",col===C.green?"#122A21":"#12213A")};
+  return g}
+function tick(x,y,o={}){const g=G({class:"p"});move(g,x,y);
+  const r=E("rect",{width:o.s||34,height:o.s||34,rx:8,fill:"#141B25",stroke:o.stroke||"var(--cells)","stroke-width":2,class:"p"},g);
+  const p=E("path",{d:"M8 17 l7 8 l12 -15",stroke:C.green,"stroke-width":3.5,fill:"none","stroke-linecap":"round",class:"p"},g);
+  p.style.opacity=0;g.rect=r;g.mark=p;
+  g.on=()=>{r.setAttribute("stroke",C.green);p.style.opacity=1};return g}
+function ctable(x,y,w,rows,o={}){const g=G({class:"p"});move(g,x,y);const rh=o.rh||76;
+  E("rect",{width:w,height:56+rh*rows,rx:10,fill:"#131A24",stroke:"var(--line)","stroke-width":1.5},g);
+  [["",w*0.18],["RECURSION",w*0.52],["ITERATION",w*0.83]].forEach((h,i)=>{
+    const t=E("text",{x:h[1],y:34,fill:i===1?C.blue:i===2?C.green:"var(--dim)","font-family":"IBM Plex Mono",
+      "font-size":11,"letter-spacing":"0.18em","text-anchor":"middle"},g);t.textContent=h[0]});
+  E("line",{x1:12,y1:52,x2:w-12,y2:52,stroke:"var(--line)","stroke-width":1},g);
+  g.cx=[w*0.18,w*0.52,w*0.83];
+  g.row=(i,axis,a,b,ca,cb)=>{
+    if(i)E("line",{x1:12,y1:52+rh*i,x2:w-12,y2:52+rh*i,stroke:"#1A2029","stroke-width":1},g);
+    const yy=52+rh*(i+1)-28;
+    const t0=E("text",{x:g.cx[0],y:yy,fill:"var(--dim)","font-family":"IBM Plex Mono","font-size":13,
+      "letter-spacing":"0.14em","text-anchor":"middle",class:"p"},g);t0.textContent=axis;
+    const t1=E("text",{x:g.cx[1],y:yy,fill:ca||"var(--text)","font-family":"IBM Plex Mono","font-size":18,"text-anchor":"middle",class:"p"},g);
+    t1.textContent=a;
+    const t2=E("text",{x:g.cx[2],y:yy,fill:cb||"var(--text)","font-family":"IBM Plex Mono","font-size":18,"text-anchor":"middle",class:"p"},g);
+    t2.textContent=b;
+    return {t0,t1,t2}};
+  g.rh=rh;return g}
+
+const TAILR=["void print(int n) {","    if (n > 5) return;",'    printf("%d", n);',"    print(n+1);","}"];
+const TAILI=["void print(int n) {","    while (n <= 5) {",'        printf("%d", n);',"        n = n + 1;","    }","}"];
+const HEADR=["void rev(int n) {","    if (n > 5) return;","    rev(n+1);",'    printf("%d", n);',"}"];
+const SY=i=>420-i*58;
+
+const BEATS=[
+{s:"HOOK",t:"0:00",vo:"Every recursive function can be rewritten as a loop. Every single one, with no exceptions.",
+ vis:"Recursive code panel centered.",act:"Panel cross-fades into an iterative panel; both labeled same output.",hold:"1100ms",dur:6000,
+ build(){
+  const A=panel(200,150,560,230,{stroke:C.blue});
+  const la=code(A,TAILR,{y:52,lh:42,size:17});
+  const lab=label(480,120,"RECURSIVE",{fill:C.blue,ls:"0.24em",size:13});
+  const B=panel(200,150,560,230,{stroke:C.green});B.style.opacity=0;
+  const lb=code(B,TAILI,{y:48,lh:38,size:17,fill:C.green});
+  lb.forEach(l=>l.style.opacity=0);
+  at(1600,()=>{la.forEach(l=>l.style.opacity=0);A.style.opacity=0;
+    B.style.opacity=1;lb.forEach(l=>l.style.opacity=1);
+    lab.textContent="ITERATIVE";lab.setAttribute("fill",C.green)});
+  at(2800,()=>fadeUp(label(480,430,"1 2 3 4 5",{fill:"var(--text)",size:26,f:"IBM Plex Mono"}),0));
+  at(3400,()=>fadeUp(label(480,470,"identical output",{size:15}),0));
+  at(4200,()=>fadeUp(label(480,510,"every single one. no exceptions.",{fill:C.yellow,size:17}),0));
+ }},
+{s:"HOOK",t:"0:08",vo:"That's not an opinion — it's a theorem. And the proof is almost insulting: if you're allowed to build your own stack, you can simulate exactly what the machine was doing for you.",
+ vis:"Frame plate stack beside an array-with-top-pointer.",act:"System stack fades out; user-built stack fades in beside a loop.",hold:"1400ms",dur:7000,
+ build(){
+  line(480,110,480,470,{stroke:"var(--line)",sw:1});
+  label(240,150,"SYSTEM STACK",{fill:C.blue,ls:"0.2em",size:12});
+  label(720,150,"YOUR OWN STACK",{fill:C.green,ls:"0.2em",size:12});
+  const fs=[];for(let i=0;i<5;i++)fs.push(fplate(90,SY(i),300,46,"frame "+(i+1),C.blue,{size:13}));
+  E("line",{x1:80,y1:472,x2:400,y2:472,stroke:"var(--cells)","stroke-width":3});
+  at(1400,()=>fs.forEach((f,i)=>setTimeout(()=>f.style.opacity=.16,i*110)));
+  at(2200,()=>{for(let i=0;i<5;i++)setTimeout(()=>{
+    const c=cell(560+i*66,300,{w:58,h:58,label:"",stroke:C.green});
+    c.style.opacity=0;setTimeout(()=>c.style.opacity=1,20);
+    label(560+i*66+29,382,"["+i+"]",{size:11})},i*160)});
+  at(3300,()=>{const m=E("path",{d:"M0 0 L-11 16 L11 16 z",fill:C.green,class:"p"});move(m,853,392);
+    fadeUp(label(853,432,"top",{fill:C.green,size:13}),200)});
+  at(4400,()=>fadeUp(label(720,220,"an array + one integer",{fill:C.green,size:16}),0));
+  at(5200,()=>fadeUp(label(480,510,"simulate exactly what the machine was doing for you",{size:16}),0));
+ }},
+{s:"HOOK",t:"0:20",vo:"So the real question isn't can you remove recursion. It's whether you should — and what you lose when you do.",
+ vis:"Title card.",act:'"RECURSION vs ITERATION" types on.',hold:"600ms",dur:5400,
+ build(){
+  const q=label(480,150,"CAN you remove it?",{fill:"var(--faint)",size:24});
+  at(600,()=>{const x=line(340,132,620,168,{stroke:C.red,sw:4});drawIn(x,350)});
+  at(1200,()=>fadeUp(label(480,210,"SHOULD you?",{fill:C.yellow,size:26}),0));
+  const t=label(480,330,"",{fill:C.blue,size:40,f:"Space Grotesk",w:700,ls:"0.02em"});
+  const full="RECURSION vs ITERATION";
+  for(let i=0;i<=full.length;i++)at(1800+i*72,()=>t.textContent=full.slice(0,i)+(i<full.length?"▌":""));
+  at(1800+full.length*72+140,()=>{t.textContent=full;
+    fadeUp(label(480,382,"and what you lose when you do",{size:15,ls:"0.08em"}),0)});
+ }},
+{s:"PROMISE",t:"0:30",vo:"The honest comparison on four axes, the two removal techniques with worked conversions, and a decision rule you can actually apply.",
+ vis:"Three chips: Compare · Remove · Decide.",act:"Stagger 150ms.",hold:"500ms",dur:4400,
+ build(){
+  label(480,150,"IN THIS VIDEO",{ls:"0.28em",size:12});
+  ["The comparison, four axes","The two removal techniques","A decision rule"].forEach((s,i)=>{
+    const c=chip(-360,230+i*66,s,{w:320});c.rect.setAttribute("height",46);c.txt.setAttribute("y",28);c.style.opacity=0;
+    const n=label(276,230+i*66+29,"0"+(i+1),{fill:C.blue,size:13});n.style.opacity=0;
+    at(200+i*150,()=>{move(c,320,230+i*66);c.style.opacity=1;n.style.opacity=1})});
+ }},
+{s:"CORE 1 · THE COMPARISON",t:"0:50",vo:"Four axes. Speed, memory, readability, and risk. Start with memory, because it's the clearest.",
+ vis:"Four-row comparison table, columns RECURSION and ITERATION.",act:"Table skeleton draws.",hold:"600ms",dur:4400,
+ build(){
+  label(480,80,"FOUR AXES",{fill:C.yellow,ls:"0.3em",size:14});
+  const T=ctable(120,120,720,4);T.style.opacity=0;
+  at(400,()=>T.style.opacity=1);
+  at(1200,()=>["MEMORY","SPEED","READABILITY","RISK"].forEach((s,i)=>setTimeout(()=>{
+    const t=E("text",{x:120+720*0.18,y:120+52+76*(i+1)-28,fill:"var(--faint)","font-family":"IBM Plex Mono",
+      "font-size":13,"letter-spacing":"0.14em","text-anchor":"middle",class:"p"});
+    t.textContent=s;t.style.opacity=0;setTimeout(()=>t.style.opacity=1,20)},i*250)));
+  at(2800,()=>fadeUp(label(480,500,"start with memory — it's the clearest",{size:16}),0));
+ }},
+{s:"CORE 1 · THE COMPARISON",t:"1:02",vo:"Recursion holds a stack frame per level — parameters, locals, return address. Iteration holds a few variables that get overwritten. O of n against O of one, for the same task.",
+ vis:"Tall plate stack versus two small cells.",act:"Stack builds to 6; cells update in place. Row 1 fills: O(n) yellow, O(1) green.",hold:"1500ms",dur:7600,
+ build(){
+  line(480,90,480,400,{stroke:"var(--line)",sw:1});
+  label(240,120,"RECURSION",{fill:C.blue,ls:"0.2em",size:12});
+  label(720,120,"ITERATION",{fill:C.green,ls:"0.2em",size:12});
+  E("line",{x1:80,y1:392,x2:400,y2:392,stroke:"var(--cells)","stroke-width":3});
+  for(let i=0;i<6;i++)at(400+i*250,()=>{
+    const f=fplate(90,340-i*46,300,38,"frame "+(i+1),C.yellow,{size:12});
+    f.style.opacity=0;setTimeout(()=>f.style.opacity=1,20)});
+  const a=cell(600,250,{w:100,h:80,label:"0",stroke:C.green,tf:C.green});
+  const b=cell(740,250,{w:100,h:80,label:"1",stroke:C.green,tf:C.green});
+  label(650,360,"a",{fill:C.green,size:14});label(790,360,"b",{fill:C.green,size:14});
+  const V=[[1,1],[1,2],[2,3],[3,5],[5,8]];
+  V.forEach((v,i)=>at(600+i*400,()=>{a.querySelector("text").textContent=v[0];
+    b.querySelector("text").textContent=v[1]}));
+  at(3400,()=>{const T=ctable(120,420,720,1,{rh:70});T.style.opacity=0;setTimeout(()=>T.style.opacity=1,20);
+    T.row(0,"MEMORY","O(n)","O(1)",C.yellow,C.green)});
+  at(5200,()=>fadeUp(label(240,430,"a frame per level",{fill:C.yellow,size:14}),0));
+  at(5500,()=>fadeUp(label(720,430,"overwritten in place",{fill:C.green,size:14}),0));
+ }},
+{s:"CORE 1 · THE COMPARISON",t:"1:25",vo:"Speed. Both are usually the same complexity class — but recursion pays a per-call tax: allocate a frame, copy parameters, save the return address, tear it down.",
+ vis:"Single frame with four labeled overhead steps.",act:"Steps highlight in sequence; row 2 fills slower constant / faster constant.",hold:"1500ms",dur:7400,
+ build(){
+  label(480,80,"THE PER-CALL TAX",{fill:C.red,ls:"0.24em",size:14});
+  const S=["allocate a frame","copy the parameters","save the return address","tear it all down"];
+  const ps=S.map((s,i)=>{const p=panel(200,130+i*74,560,60,{stroke:"var(--line)"});p.style.opacity=0;
+    const t=label(480,168+i*74,s,{fill:"var(--dim)",size:18,f:"Space Grotesk",w:500});
+    at(200+i*180,()=>p.style.opacity=1);return {p,t}});
+  S.forEach((s,i)=>at(1200+i*550,()=>{ps[i].p.rect.setAttribute("stroke",C.red);
+    ps[i].t.setAttribute("fill","var(--text)")}));
+  at(3800,()=>fadeUp(label(480,450,"a loop does none of this, every iteration",{fill:C.green,size:16}),0));
+  at(4800,()=>{const T=ctable(120,478,720,1,{rh:60});T.style.opacity=0;setTimeout(()=>T.style.opacity=1,20);
+    T.row(0,"SPEED","slower constant","faster constant",C.yellow,C.green)});
+ }},
+{s:"CORE 1 · THE COMPARISON",t:"1:48",vo:"That's a constant factor, typically two to three times. Video four said constants don't change the class but still matter in real code — this is that, again.",
+ vis:"Two bars, same shape, one taller.",act:"Bars grow, both labeled O(n).",hold:"1300ms",dur:6400,
+ build(){
+  line(160,450,800,450,{stroke:"var(--line)",sw:1.5});
+  const b1=bar(250,450,150,C.green),b2=bar(600,450,150,C.yellow);
+  label(325,482,"iterative",{size:14});label(675,482,"recursive",{size:14});
+  at(500,()=>{b1.grow(110,900);setTimeout(()=>fadeUp(label(325,310,"O(n)",{fill:C.green,size:24,f:"IBM Plex Mono"}),0),900)});
+  at(1900,()=>{b2.grow(280,900);setTimeout(()=>fadeUp(label(675,140,"O(n)",{fill:C.yellow,size:24,f:"IBM Plex Mono"}),0),900)});
+  at(3400,()=>fadeUp(label(480,200,"same class",{fill:"var(--text)",size:20}),0));
+  at(3800,()=>fadeUp(label(480,242,"2–3× the constant",{fill:C.yellow,size:20}),0));
+  at(4800,()=>fadeUp(label(480,516,"video 04 again: constants don't change the class — and still matter",{size:14}),0));
+ }},
+{s:"CORE 1 · THE COMPARISON",t:"2:05",vo:"Readability. Here recursion wins, and it wins big — but only for problems that are naturally recursive.",
+ vis:"Two code panels: recursive tree traversal (3 lines) versus iterative with an explicit stack (15 lines).",act:"Both panels type on; line counts write beneath.",hold:"1600ms",dur:7600,
+ build(){
+  label(480,70,"IN-ORDER TREE TRAVERSAL",{fill:C.yellow,ls:"0.16em",size:13});
+  const A=panel(40,110,420,150,{stroke:C.green});
+  const RA=["inorder(node->left);","visit(node);","inorder(node->right);"];
+  const la=code(A,RA.map(()=>""),{y:46,lh:38,size:15});
+  RA.forEach((s,i)=>at(400+i*400,()=>la[i].textContent=s));
+  const B=panel(500,110,420,330,{stroke:"var(--line)"});
+  const RB=["push(root); cur = root;","while (top >= 0 || cur) {","  while (cur) {","    push(cur);","    cur = cur->left;","  }","  cur = pop();","  visit(cur);","  cur = cur->right;","}"];
+  const lb=code(B,RB.map(()=>""),{y:38,lh:31,size:13});
+  RB.forEach((s,i)=>at(1800+i*200,()=>lb[i].textContent=s));
+  at(4200,()=>{fadeUp(label(250,300,"3 lines",{fill:C.green,size:26,f:"IBM Plex Mono"}),0);
+    fadeUp(label(710,480,"15 lines",{fill:C.red,size:26,f:"IBM Plex Mono"}),200)});
+  at(5400,()=>fadeUp(label(250,350,"recursive",{fill:C.green,size:15}),0));
+  at(5600,()=>fadeUp(label(710,516,"iterative, with your own stack",{fill:C.red,size:14}),0));
+ }},
+{s:"CORE 1 · THE COMPARISON",t:"2:25",vo:"Three lines against fifteen, doing identical work. If the problem's definition is recursive, forcing a loop onto it makes the code worse, not better.",
+ vis:"Same panels.",act:"Recursive panel flashes green; row 3 fills.",hold:"1300ms",dur:6400,
+ build(){
+  const A=panel(40,110,420,150,{stroke:C.green});
+  code(A,["inorder(node->left);","visit(node);","inorder(node->right);"],{y:46,lh:38,size:15,fill:C.green});
+  const B=panel(500,110,420,330,{stroke:"var(--line)"});
+  code(B,["push(root); cur = root;","while (top >= 0 || cur) {","  while (cur) {","    push(cur);","    cur = cur->left;","  }","  cur = pop();","  visit(cur);","  cur = cur->right;","}"],{y:38,lh:31,size:13});
+  label(250,300,"3 lines",{fill:C.green,size:26,f:"IBM Plex Mono"});
+  label(710,480,"15 lines",{fill:C.red,size:26,f:"IBM Plex Mono"});
+  at(700,()=>{A.rect.setAttribute("stroke-width",3.5);
+    setTimeout(()=>A.rect.setAttribute("stroke-width",1.5),400)});
+  at(1400,()=>{A.rect.setAttribute("stroke-width",3.5);
+    setTimeout(()=>A.rect.setAttribute("stroke-width",1.5),400)});
+  at(2400,()=>fadeUp(label(250,370,"identical work",{fill:"var(--text)",size:17}),0));
+  at(3400,()=>fadeUp(label(480,516,"forcing a loop onto a recursive shape makes it worse",{fill:C.yellow,size:16}),0));
+ }},
+{s:"CORE 1 · THE COMPARISON",t:"2:45",vo:"But invert that. Summing an array is not naturally recursive — and the recursive version is genuinely harder to read than the loop.",
+ vis:"Two panels, roles reversed.",act:"Loop version flashes green this time.",hold:"1300ms",dur:6600,
+ build(){
+  label(480,80,"SUMMING AN ARRAY",{fill:C.yellow,ls:"0.2em",size:13});
+  const A=panel(40,130,420,180,{stroke:"var(--line)"});
+  label(250,120,"RECURSIVE",{fill:"var(--dim)",size:12,ls:"0.2em"});
+  code(A,["int sum(int a[], int n) {","  if (n == 0) return 0;","  return a[n-1]","       + sum(a, n-1);","}"],{y:44,lh:32,size:14});
+  const B=panel(500,130,420,180,{stroke:C.green});
+  label(710,120,"ITERATIVE",{fill:C.green,size:12,ls:"0.2em"});
+  code(B,["int s = 0;","for (i = 0; i < n; i++)","    s += a[i];","return s;"],{y:52,lh:40,size:16,fill:C.green});
+  at(1200,()=>{B.rect.setAttribute("stroke-width",3.5);
+    setTimeout(()=>B.rect.setAttribute("stroke-width",1.5),400)});
+  at(1900,()=>{B.rect.setAttribute("stroke-width",3.5);
+    setTimeout(()=>B.rect.setAttribute("stroke-width",1.5),400)});
+  at(2800,()=>fadeUp(label(480,370,"not a naturally recursive problem",{fill:C.yellow,size:18}),0));
+  at(3800,()=>fadeUp(label(480,430,"and now the recursion is the harder one to read",{size:16}),0));
+  at(4800,()=>fadeUp(label(480,490,"same technique · opposite verdict",{fill:C.blue,size:16}),0));
+ }},
+{s:"CORE 1 · THE COMPARISON",t:"3:02",vo:"So readability isn't a property of recursion. It's a property of the match between the technique and the problem's shape.",
+ vis:"Two-way arrow between PROBLEM SHAPE and TECHNIQUE.",act:"Arrow draws.",hold:"1200ms",dur:6000,
+ build(){
+  const A=panel(60,200,340,140,{stroke:C.yellow});
+  label(230,262,"PROBLEM",{fill:C.yellow,size:24,f:"Space Grotesk",w:700});
+  label(230,300,"SHAPE",{fill:C.yellow,size:24,f:"Space Grotesk",w:700});
+  const B=panel(560,200,340,140,{stroke:C.blue});
+  label(730,282,"TECHNIQUE",{fill:C.blue,size:24,f:"Space Grotesk",w:700});
+  at(700,()=>{const a=arrow(410,250,550,250,{stroke:"var(--dim)"});drawIn(a,400)});
+  at(1200,()=>{const a=arrow(550,296,410,296,{stroke:"var(--dim)"});drawIn(a,400)});
+  at(2000,()=>fadeUp(label(480,180,"MATCH",{fill:C.green,size:15,ls:"0.24em"}),0));
+  at(2900,()=>fadeUp(label(480,410,"readability is not a property of recursion",{fill:"var(--text)",size:18}),0));
+  at(3500,()=>fadeUp(label(480,456,"it's a property of the match",{fill:C.green,size:18}),0));
+ }},
+{s:"CORE 1 · THE COMPARISON",t:"3:18",vo:"Fourth axis, risk. Recursion can crash on deep input — stack overflow, from video ten. A loop cannot. It runs slowly or forever, but it doesn't run out of stack.",
+ vis:"Stack hitting a ceiling and flashing red; loop counter spinning indefinitely beside it.",act:"Stack overflows red; loop continues yellow. Row 4 fills.",hold:"1500ms",dur:7600,
+ build(){
+  line(480,90,480,440,{stroke:"var(--line)",sw:1});
+  label(240,120,"RECURSION",{fill:C.blue,ls:"0.2em",size:12});
+  label(720,120,"ITERATION",{fill:C.green,ls:"0.2em",size:12});
+  E("line",{x1:70,y1:432,x2:410,y2:432,stroke:"var(--cells)","stroke-width":3});
+  const ceil=line(70,160,410,160,{stroke:C.red,sw:2.5});
+  at(300,()=>drawIn(ceil,400));
+  at(800,()=>fadeUp(label(240,148,"STACK LIMIT",{fill:C.red,size:11,ls:"0.16em"}),0));
+  let t=1200;
+  for(let i=0;i<8;i++){const gap=Math.max(110,340-i*40);
+    at(t,()=>{const f=fplate(80,400-i*36,320,30,"",i>5?C.red:C.blue,{size:11});
+      f.style.opacity=0;setTimeout(()=>f.style.opacity=1,20)});t+=gap}
+  at(4000,()=>{const r=E("rect",{x:66,y:110,width:348,height:326,rx:10,fill:"rgba(255,107,107,.2)",class:"p"});
+    r.style.opacity=0;setTimeout(()=>r.style.opacity=1,20);
+    fadeUp(label(240,270,"CRASH",{fill:C.red,size:34,f:"Space Grotesk",w:700}),0)});
+  const cnt=label(720,290,"0",{fill:C.yellow,size:40,f:"IBM Plex Mono"});
+  at(1200,()=>{for(let k=1;k<=14;k++)setTimeout(()=>cnt.textContent=(k*1000000).toLocaleString(),k*300)});
+  at(5000,()=>fadeUp(label(720,350,"slow, maybe forever — but never a crash",{fill:C.green,size:15}),0));
+  at(5800,()=>{const T=ctable(120,460,720,1,{rh:60});T.style.opacity=0;setTimeout(()=>T.style.opacity=1,20);
+    T.row(0,"RISK","can overflow","cannot",C.red,C.green)});
+ }},
+{s:"CORE 1 · THE COMPARISON",t:"3:35",vo:"So the scorecard: iteration wins on memory, speed, and safety. Recursion wins on clarity, for the right problems. That's the entire trade.",
+ vis:"Complete four-row table.",act:"Hold, no motion.",hold:"1400ms",dur:6000,
+ build(){
+  label(480,70,"THE SCORECARD",{fill:C.yellow,ls:"0.3em",size:14});
+  const T=ctable(120,100,720,4,{rh:76});
+  T.row(0,"MEMORY","O(n)","O(1)",C.yellow,C.green);
+  T.row(1,"SPEED","slower constant","faster constant",C.yellow,C.green);
+  T.row(2,"READABILITY","wins — if it fits","wins — if it fits",C.green,C.green);
+  T.row(3,"RISK","can overflow","cannot",C.red,C.green);
+  at(1400,()=>fadeUp(label(300,470,"iteration: memory, speed, safety",{fill:C.green,size:16}),0));
+  at(2200,()=>fadeUp(label(300,506,"recursion: clarity, for the right problems",{fill:C.blue,size:16}),0));
+  at(3200,()=>fadeUp(label(790,490,"that's the whole trade",{fill:C.yellow,size:15}),0));
+ }},
+{s:"CORE 2 · REMOVING TAIL",t:"3:45",vo:"Now removal. There are two cases, and one is dramatically easier than the other.",
+ vis:"Two labeled paths: TAIL and NON-TAIL.",act:"Paths draw.",hold:"600ms",dur:4400,
+ build(){
+  label(480,100,"TWO CASES",{fill:C.yellow,ls:"0.3em",size:14});
+  at(400,()=>{const p=panel(60,180,380,200,{stroke:C.green});p.style.opacity=0;setTimeout(()=>p.style.opacity=1,20);
+    label(250,250,"TAIL",{fill:C.green,size:30,f:"Space Grotesk",w:700});
+    label(250,310,"mechanical, three steps",{size:14})});
+  at(1100,()=>{const p=panel(520,180,380,200,{stroke:C.red});p.style.opacity=0;setTimeout(()=>p.style.opacity=1,20);
+    label(710,250,"NON-TAIL",{fill:C.red,size:30,f:"Space Grotesk",w:700});
+    label(710,310,"build your own stack",{size:14})});
+  at(2300,()=>fadeUp(label(480,450,"one is dramatically easier than the other",{size:16}),0));
+ }},
+{s:"CORE 2 · REMOVING TAIL",t:"3:55",vo:"Tail recursion first. From video eleven — the call is the last statement, nothing pending afterwards. That means no frame needs to survive, so no stack is required at all.",
+ vis:"Tail-recursive code panel.",act:"Panel types on; empty pending-work bracket flashes green.",hold:"1300ms",dur:6600,
+ build(){
+  label(480,90,"TAIL RECURSION",{fill:C.green,ls:"0.28em",size:14});
+  const P=panel(200,140,560,230,{stroke:C.green});
+  const ls=code(P,TAILR,{y:52,lh:42,size:17});
+  ls[3].setAttribute("fill",C.blue);
+  at(700,()=>{const b=vbracket(300,340,780,"",C.green);b.style.opacity=0;setTimeout(()=>b.style.opacity=1,20)});
+  at(1300,()=>fadeUp(label(810,330,"nothing pending",{fill:C.green,size:15,anchor:"start"}),0));
+  at(2400,()=>fadeUp(label(480,420,"no frame needs to survive the call",{fill:C.green,size:18}),0));
+  at(3400,()=>fadeUp(label(480,470,"so no stack is required at all",{fill:C.green,size:18}),0));
+ }},
+{s:"CORE 2 · REMOVING TAIL",t:"4:12",vo:"The conversion is mechanical. Three steps. Step one: the base case condition becomes your loop condition — inverted.",
+ vis:"Recursive panel left, empty iterative panel right.",act:"if (n > 5) return; highlights, flies right, becomes while (n <= 5).",hold:"1500ms",dur:7200,
+ build(){
+  label(240,100,"RECURSIVE",{fill:C.blue,ls:"0.2em",size:12});
+  label(720,100,"ITERATIVE",{fill:C.green,ls:"0.2em",size:12});
+  const A=panel(30,140,430,230,{stroke:C.blue});
+  const la=code(A,TAILR,{y:50,lh:42,size:15});
+  const B=panel(500,140,430,230,{stroke:C.green});
+  const lb=code(B,["void print(int n) {","","","","}"],{y:50,lh:42,size:15,fill:C.green});
+  at(700,()=>{la[1].setAttribute("fill",C.yellow);
+    const hl=E("rect",{x:40,y:158,width:410,height:34,rx:6,fill:"rgba(255,201,77,.14)",class:"p"});
+    hl.style.opacity=0;setTimeout(()=>hl.style.opacity=1,20)});
+  at(1800,()=>{const fly=label(238,180,"if (n > 5) return;",{fill:C.yellow,size:15,f:"IBM Plex Mono"});
+    setTimeout(()=>{fly.style.transition="transform .8s ease";move(fly,470,0)},40);
+    setTimeout(()=>fly.style.opacity=0,900)});
+  at(2900,()=>{lb[1].textContent="    while (n <= 5) {";lb[1].setAttribute("fill",C.yellow)});
+  at(3800,()=>{const b=bracket(560,900,410,"inverted",C.yellow,{down:true});
+    b.style.opacity=0;setTimeout(()=>b.style.opacity=1,20)});
+  at(4600,()=>fadeUp(label(480,490,"STEP 1 · base case → loop condition, inverted",{fill:C.yellow,size:17}),0));
+ }},
+{s:"CORE 2 · REMOVING TAIL",t:"4:32",vo:"Step two: the body of the recursive case becomes the body of the loop, unchanged.",
+ vis:"Both panels.",act:"printf line flies right into the loop body.",hold:"1200ms",dur:6000,
+ build(){
+  label(240,100,"RECURSIVE",{fill:C.blue,ls:"0.2em",size:12});
+  label(720,100,"ITERATIVE",{fill:C.green,ls:"0.2em",size:12});
+  const A=panel(30,140,430,230,{stroke:C.blue});
+  const la=code(A,TAILR,{y:50,lh:42,size:15});
+  la[1].setAttribute("fill","var(--faint)");
+  const B=panel(500,140,430,230,{stroke:C.green});
+  const lb=code(B,["void print(int n) {","    while (n <= 5) {","","","}"],{y:50,lh:42,size:15,fill:C.green});
+  at(600,()=>{la[2].setAttribute("fill",C.blue);
+    const hl=E("rect",{x:40,y:200,width:410,height:34,rx:6,fill:"rgba(76,141,255,.14)",class:"p"});
+    hl.style.opacity=0;setTimeout(()=>hl.style.opacity=1,20)});
+  at(1600,()=>{const fly=label(238,222,'printf("%d", n);',{fill:C.blue,size:15,f:"IBM Plex Mono"});
+    setTimeout(()=>{fly.style.transition="transform .8s ease";move(fly,470,0)},40);
+    setTimeout(()=>fly.style.opacity=0,900)});
+  at(2700,()=>{lb[2].textContent='        printf("%d", n);';lb[2].setAttribute("fill",C.blue)});
+  at(3700,()=>fadeUp(label(480,490,"STEP 2 · the body carries over unchanged",{fill:C.blue,size:17}),0));
+ }},
+{s:"CORE 2 · REMOVING TAIL",t:"4:50",vo:"Step three: the recursive call's changing argument becomes your update statement at the end of the loop. Call with n plus one? Then n equals n plus one.",
+ vis:"Both panels.",act:"print(n+1) highlights yellow; the n+1 extracts and lands as n = n + 1 at the loop's end.",hold:"1500ms",dur:7400,
+ build(){
+  label(240,100,"RECURSIVE",{fill:C.blue,ls:"0.2em",size:12});
+  label(720,100,"ITERATIVE",{fill:C.green,ls:"0.2em",size:12});
+  const A=panel(30,140,430,230,{stroke:C.blue});
+  const la=code(A,TAILR,{y:50,lh:42,size:15});
+  la[1].setAttribute("fill","var(--faint)");la[2].setAttribute("fill","var(--faint)");
+  const B=panel(500,140,430,230,{stroke:C.green});
+  const lb=code(B,["void print(int n) {","    while (n <= 5) {",'        printf("%d", n);',"","}"],{y:50,lh:42,size:15,fill:C.green});
+  lb[2].setAttribute("fill","var(--faint)");
+  at(600,()=>{la[3].setAttribute("fill",C.yellow);
+    const hl=E("rect",{x:40,y:242,width:410,height:34,rx:6,fill:"rgba(255,201,77,.14)",class:"p"});
+    hl.style.opacity=0;setTimeout(()=>hl.style.opacity=1,20)});
+  at(1600,()=>fadeUp(label(238,320,"the changing argument",{fill:C.yellow,size:14}),0));
+  at(2400,()=>{const fly=label(200,264,"n+1",{fill:C.yellow,size:22,f:"IBM Plex Mono"});
+    setTimeout(()=>{fly.style.transition="transform .9s ease";move(fly,480,0)},40);
+    setTimeout(()=>fly.style.opacity=0,1000)});
+  at(3600,()=>{lb[3].textContent="        n = n + 1;";lb[3].setAttribute("fill",C.yellow)});
+  at(4600,()=>fadeUp(label(480,490,"STEP 3 · the argument becomes the update statement",{fill:C.yellow,size:17}),0));
+ }},
+{s:"CORE 2 · REMOVING TAIL",t:"5:12",vo:"Done. Same output, one frame instead of n, no risk of overflow. This is exactly what a compiler does when it performs tail call optimization — you're just doing it by hand.",
+ vis:"Complete iterative panel; the two outputs match.",act:"Both outputs write 1 2 3 4 5; loop panel flashes green.",hold:"1500ms",dur:7000,
+ build(){
+  const A=panel(30,120,430,230,{stroke:"var(--line)"});
+  const la=code(A,TAILR,{y:50,lh:42,size:15});la.forEach(l=>l.setAttribute("fill","var(--faint)"));
+  const B=panel(500,120,430,230,{stroke:C.green});
+  code(B,TAILI,{y:46,lh:38,size:15,fill:C.green});
+  const o1=outstrip(60,380,5,"var(--dim)",{w:70,h:56,size:22});
+  const o2=outstrip(530,380,5,C.green,{w:70,h:56,size:22});
+  at(600,()=>[0,1,2,3,4].forEach(i=>setTimeout(()=>{o1.put(i,i+1);o2.put(i,i+1)},i*260)));
+  at(2200,()=>{B.rect.setAttribute("stroke-width",3.5);
+    setTimeout(()=>B.rect.setAttribute("stroke-width",1.5),400)});
+  at(3000,()=>{const c=chip(300,470,"1 frame instead of n",{w:360,stroke:C.green,tf:C.green});
+    c.style.opacity=0;setTimeout(()=>c.style.opacity=1,20)});
+  at(4400,()=>fadeUp(label(480,520,"exactly what TCO does — you're doing it by hand",{size:15}),0));
+ }},
+{s:"CORE 3 · REMOVING NON-TAIL",t:"5:45",vo:"Non-tail recursion is harder, because there is pending work — and something has to remember it.",
+ vis:"Head-recursive panel with a pending statement bracketed yellow.",act:"Bracket draws.",hold:"1000ms",dur:5400,
+ build(){
+  label(480,90,"NON-TAIL RECURSION",{fill:C.red,ls:"0.24em",size:14});
+  const P=panel(200,140,560,210,{stroke:C.red});
+  const ls=code(P,HEADR,{y:52,lh:42,size:17});
+  ls[2].setAttribute("fill",C.blue);ls[3].setAttribute("fill",C.yellow);
+  at(700,()=>{const b=vbracket(268,300,780,"still pending",C.yellow);
+    b.style.opacity=0;setTimeout(()=>b.style.opacity=1,20)});
+  at(1800,()=>fadeUp(label(480,410,"there IS pending work",{fill:C.yellow,size:20}),0));
+  at(2800,()=>fadeUp(label(480,460,"and something has to remember it",{fill:C.red,size:18}),0));
+ }},
+{s:"CORE 3 · REMOVING NON-TAIL",t:"5:58",vo:"So you build the stack yourself. An array, plus an integer called top — which is exactly what Unit Six will call a stack.",
+ vis:"Array of 8 cells with a top marker below index 0.",act:"Array draws; marker appears.",hold:"1100ms",dur:5800,
+ build(){
+  label(480,110,"BUILD IT YOURSELF",{fill:C.green,ls:"0.26em",size:14});
+  const X=i=>110+i*94;
+  const cs=[];
+  for(let i=0;i<8;i++)at(400+i*140,()=>{
+    const c=cell(X(i),200,{w:80,h:80,stroke:C.green});c.style.opacity=0;
+    setTimeout(()=>c.style.opacity=1,20);cs.push(c);
+    label(X(i)+40,310,"["+i+"]",{size:12})});
+  at(1900,()=>{const m=E("path",{d:"M0 0 L-13 19 L13 19 z",fill:C.blue,class:"p"});move(m,X(0)+40,318);
+    fadeUp(label(X(0)+40,364,"top = 0",{fill:C.blue,size:15,f:"IBM Plex Mono"}),200)});
+  at(3000,()=>fadeUp(label(480,430,"an array  +  one integer",{fill:C.green,size:20}),0));
+  at(3900,()=>fadeUp(label(480,490,"which is exactly what Unit 6 will call a stack",{size:15}),0));
+ }},
+{s:"CORE 3 · REMOVING NON-TAIL",t:"6:12",vo:"Take the reverse-print example. Recursively, you call all the way down, then print on the way back up.",
+ vis:"Head-recursive code and its 5-plate stack.",act:"Stack builds silently, then unwinds printing 5 4 3 2 1.",hold:"1500ms",dur:8000,
+ build(){
+  label(200,100,"SYSTEM STACK",{fill:C.blue,ls:"0.2em",size:12});
+  label(720,100,"OUTPUT",{fill:C.yellow,ls:"0.2em",size:12});
+  line(480,120,480,470,{stroke:"var(--line)",sw:1});
+  E("line",{x1:70,y1:462,x2:410,y2:462,stroke:"var(--cells)","stroke-width":3});
+  const out=outstrip(540,240,5,C.yellow,{w:74,h:62});
+  const fs=[];
+  for(let i=0;i<5;i++)at(400+i*380,()=>{
+    const f=fplate(80,SY(i),320,46,"n = "+(i+1),C.blue,{size:14});
+    f.style.opacity=0;move(f,80,SY(i)-50);
+    setTimeout(()=>{f.style.opacity=1;move(f,80,SY(i))},20);fs.push(f)});
+  at(2500,()=>fadeUp(label(720,340,"still empty",{fill:C.red,size:17}),0));
+  [4,3,2,1,0].forEach((k,i)=>at(3400+i*760,()=>{
+    fs[k].tint(C.yellow);setTimeout(()=>out.put(i,k+1),240);
+    setTimeout(()=>{fs[k].tint(C.red);fs[k].style.opacity=0},500)}));
+  at(7000,()=>fadeUp(label(480,510,"printed on the way back up",{fill:C.yellow,size:16}),0));
+ }},
+{s:"CORE 3 · REMOVING NON-TAIL",t:"6:35",vo:"Iteratively: first loop pushes every value onto your own stack. Nothing is printed yet — you're deliberately reproducing the winding phase.",
+ vis:"Array with top marker.",act:"Values 1 through 5 push in; marker rises with each; output area stays blank.",hold:"1500ms",dur:7600,
+ build(){
+  label(230,100,"YOUR STACK",{fill:C.green,ls:"0.2em",size:12});
+  label(720,100,"OUTPUT",{fill:"var(--faint)",ls:"0.2em",size:12});
+  line(480,120,480,470,{stroke:"var(--line)",sw:1});
+  const X=i=>60+i*84;
+  const cs=[];for(let i=0;i<5;i++){cs.push(cell(X(i),240,{w:72,h:72,stroke:"var(--line)"}));
+    label(X(i)+36,346,"["+i+"]",{size:11})}
+  const out=outstrip(540,240,5,C.yellow,{w:74,h:62});
+  const m=E("path",{d:"M0 0 L-12 18 L12 18 z",fill:C.blue,class:"p"});move(m,X(0)+36,354);
+  const tl=label(X(0)+36,400,"top = 0",{fill:C.blue,size:14,f:"IBM Plex Mono"});
+  at(400,()=>fadeUp(label(230,160,"LOOP 1 · push",{fill:C.green,size:16}),0));
+  for(let i=0;i<5;i++)at(900+i*900,()=>{
+    cs[i].rect.setAttribute("stroke",C.green);cs[i].rect.setAttribute("fill","#122A21");
+    const t=E("text",{x:36,y:46,fill:C.green,"font-family":"IBM Plex Mono","font-size":26,"text-anchor":"middle"},cs[i]);
+    t.textContent=i+1;
+    move(m,X(i)+36,354);move(tl,X(i)-X(0),0);tl.textContent="top = "+i});
+  at(5600,()=>fadeUp(label(720,340,"nothing printed yet",{fill:C.red,size:17}),0));
+  at(6400,()=>fadeUp(label(480,510,"deliberately reproducing the winding phase",{size:15}),0));
+ }},
+{s:"CORE 3 · REMOVING NON-TAIL",t:"6:55",vo:"Second loop pops them and prints. Last in, first out — so they come out reversed. That's the unwinding phase, done by hand.",
+ vis:"Same array.",act:"Values pop; marker falls; output writes 5 4 3 2 1.",hold:"1500ms",dur:7800,
+ build(){
+  label(230,100,"YOUR STACK",{fill:C.green,ls:"0.2em",size:12});
+  label(720,100,"OUTPUT",{fill:C.yellow,ls:"0.2em",size:12});
+  line(480,120,480,470,{stroke:"var(--line)",sw:1});
+  const X=i=>60+i*84;
+  const cs=[];for(let i=0;i<5;i++){const c=cell(X(i),240,{w:72,h:72,stroke:C.green});
+    c.rect.setAttribute("fill","#122A21");
+    const t=E("text",{x:36,y:46,fill:C.green,"font-family":"IBM Plex Mono","font-size":26,"text-anchor":"middle"},c);
+    t.textContent=i+1;cs.push(c);label(X(i)+36,346,"["+i+"]",{size:11})}
+  const out=outstrip(540,240,5,C.yellow,{w:74,h:62});
+  const m=E("path",{d:"M0 0 L-12 18 L12 18 z",fill:C.blue,class:"p"});move(m,X(4)+36,354);
+  const tl=label(X(4)+36,400,"top = 4",{fill:C.blue,size:14,f:"IBM Plex Mono"});
+  at(400,()=>fadeUp(label(230,160,"LOOP 2 · pop and print",{fill:C.yellow,size:16}),0));
+  [4,3,2,1,0].forEach((k,i)=>at(900+i*1100,()=>{
+    cs[k].rect.setAttribute("stroke",C.yellow);cs[k].rect.setAttribute("fill","#2A2415");
+    setTimeout(()=>out.put(i,k+1),260);
+    setTimeout(()=>{cs[k].rect.setAttribute("stroke",C.red);cs[k].style.opacity=.2;
+      if(k){move(m,X(k-1)+36,354);move(tl,X(k-1)-X(4),0);tl.textContent="top = "+(k-1)}},520)}));
+  at(6400,()=>fadeUp(label(480,510,"last in, first out — so it comes out reversed",{fill:C.yellow,size:16}),0));
+ }},
+{s:"CORE 3 · REMOVING NON-TAIL",t:"7:15",vo:"The general recipe for any non-tail recursion: push the state you'd have kept in a frame, loop while the stack isn't empty, pop, do the pending work, and push any new sub-problems.",
+ vis:"Four-step recipe card.",act:"Steps stagger in.",hold:"1700ms",dur:7400,
+ build(){
+  label(480,80,"THE GENERAL RECIPE",{fill:C.green,ls:"0.24em",size:14});
+  const R=[["01","push the state you'd have kept in a frame"],
+           ["02","loop while the stack isn't empty"],
+           ["03","pop, then do the pending work"],
+           ["04","push any new sub-problems"]];
+  R.forEach((r,i)=>at(500+i*800,()=>{
+    const p=panel(110,130+i*86,740,70,{stroke:C.green});p.style.opacity=0;setTimeout(()=>p.style.opacity=1,20);
+    label(150,175+i*86,r[0],{fill:C.green,size:14,anchor:"start",f:"IBM Plex Mono"});
+    label(200,177+i*86,r[1],{fill:"var(--text)",size:19,anchor:"start",f:"Space Grotesk",w:500})}));
+  at(4400,()=>fadeUp(label(480,510,"that recipe works for any non-tail recursion at all",{size:16}),0));
+ }},
+{s:"CORE 3 · REMOVING NON-TAIL",t:"7:35",vo:"And be honest about what you've achieved. You haven't eliminated the memory — you've moved it from the system stack to the heap.",
+ vis:"Two memory regions: SYSTEM STACK shrinking, HEAP growing by the same amount.",act:"Bar transfers from one region to the other.",hold:"1500ms",dur:7200,
+ build(){
+  label(480,80,"BE HONEST ABOUT WHAT CHANGED",{fill:C.yellow,ls:"0.14em",size:14});
+  label(250,140,"SYSTEM STACK",{fill:C.blue,ls:"0.18em",size:12});
+  label(720,140,"HEAP",{fill:C.green,ls:"0.18em",size:12});
+  E("rect",{x:120,y:170,width:260,height:260,rx:10,fill:"#101720",stroke:C.blue,"stroke-width":1.6});
+  E("rect",{x:580,y:170,width:260,height:260,rx:10,fill:"#101720",stroke:C.green,"stroke-width":1.6});
+  const a=E("rect",{x:130,y:230,width:240,height:192,rx:8,fill:"rgba(76,141,255,.35)",class:"p"});
+  const b=E("rect",{x:590,y:422,width:240,height:0,rx:8,fill:"rgba(61,214,140,.35)",class:"p"});
+  at(1000,()=>{a.style.transition="height .9s ease, y .9s ease";a.setAttribute("height",0);a.setAttribute("y",422);
+    b.style.transition="height .9s ease, y .9s ease";b.setAttribute("height",192);b.setAttribute("y",230)});
+  at(1100,()=>{const p=E("path",{d:"M390 300 C 450 260, 510 260, 570 300",stroke:C.yellow,"stroke-width":3,
+    fill:"none","marker-end":"url(#ah)",class:"p"});drawIn2(p,700)});
+  at(2600,()=>fadeUp(label(480,470,"you did not eliminate the memory",{fill:C.yellow,size:19}),0));
+  at(3400,()=>fadeUp(label(480,514,"you moved it",{fill:C.yellow,size:19}),0));
+ }},
+{s:"CORE 3 · REMOVING NON-TAIL",t:"7:52",vo:"That's still a real win. The heap is far larger, so you won't overflow — and you control exactly what gets stored, instead of saving a whole frame every level.",
+ vis:"Two chips: no overflow green, less per level green.",act:"Chips appear staggered.",hold:"1400ms",dur:6400,
+ build(){
+  label(480,100,"STILL A REAL WIN",{fill:C.green,ls:"0.26em",size:14});
+  at(500,()=>{const p=panel(80,160,360,180,{stroke:C.green});p.style.opacity=0;setTimeout(()=>p.style.opacity=1,20);
+    label(260,225,"NO OVERFLOW",{fill:C.green,size:22,f:"Space Grotesk",w:700});
+    label(260,275,"the heap is far larger",{size:15})});
+  at(1400,()=>{const p=panel(520,160,360,180,{stroke:C.green});p.style.opacity=0;setTimeout(()=>p.style.opacity=1,20);
+    label(700,225,"LESS PER LEVEL",{fill:C.green,size:22,f:"Space Grotesk",w:700});
+    label(700,275,"you choose what to store",{size:15})});
+  at(2800,()=>fadeUp(label(480,400,"a frame saves everything · you save only what you need",{size:16}),0));
+  at(3800,()=>fadeUp(label(480,470,"same total idea — much better control",{fill:C.green,size:17}),0));
+ }},
+{s:"CORE 3 · REMOVING NON-TAIL",t:"8:05",vo:"One special case worth knowing. Tree recursion like Fibonacci doesn't need a stack at all — you just rebuild the answer forwards with a loop, as we did last video. When the recursion wastes work, removing it is a rewrite, not a translation.",
+ vis:"Fibonacci tree collapsing into two sliding cells.",act:"Tree fades; the a/b cells from video 12 step along.",hold:"1600ms",dur:7600,
+ build(){
+  const tree=G({class:"p"});
+  const LV=[[480],[380,580],[330,430,530,630]];
+  LV.forEach((row,lv)=>row.forEach((x,k)=>{
+    if(lv){const l=line(LV[lv-1][Math.floor(k/2)],140+(lv-1)*80+17,x,140+lv*80-17,{stroke:"#2C3644",sw:1.4});
+      tree.appendChild(l)}
+    tree.appendChild(circleNode(x,140+lv*80,"",{r:17,stroke:C.yellow}))}));
+  at(800,()=>tree.style.opacity=0);
+  at(1400,()=>fadeUp(label(480,120,"no stack needed at all",{fill:C.green,size:19}),0));
+  const V=[0,1,1,2,3,5,8];
+  const X=i=>110+i*106;
+  const cs=V.map((v,i)=>cell(X(i),240,{w:88,h:88,stroke:"var(--line)"}));
+  const put=(i)=>{const t=E("text",{x:44,y:54,fill:C.blue,"font-family":"IBM Plex Mono","font-size":28,"text-anchor":"middle"},cs[i]);
+    t.textContent=V[i];cs[i].rect.setAttribute("stroke",C.blue);cs[i].rect.setAttribute("fill","#12213A")};
+  at(2000,()=>{put(0);put(1)});
+  const ma=label(X(0)+44,220,"a",{fill:C.yellow,size:20,f:"IBM Plex Mono"});
+  const mb=label(X(1)+44,368,"b",{fill:C.green,size:20,f:"IBM Plex Mono"});
+  for(let i=2;i<7;i++)at(2400+(i-2)*700,()=>{put(i);
+    move(ma,X(i-1)-X(0),0);move(mb,X(i)-X(1),0)});
+  at(6000,()=>fadeUp(label(480,440,"when the recursion wastes work,",{size:17}),0));
+  at(6300,()=>fadeUp(label(480,486,"removing it is a rewrite — not a translation",{fill:C.yellow,size:17}),0));
+ }},
+{s:"CORE 4 · THE DECISION RULE",t:"8:15",vo:"So, when do you actually choose recursion? Three conditions — and I'd want all three, not one.",
+ vis:"Three empty checkboxes.",act:"Boxes outline.",hold:"500ms",dur:4200,
+ build(){
+  label(480,110,"WHEN TO CHOOSE RECURSION",{fill:C.blue,ls:"0.2em",size:14});
+  [0,1,2].forEach(i=>at(400+i*350,()=>{
+    const p=panel(140,180+i*90,680,72,{stroke:"var(--line)"});p.style.opacity=0;setTimeout(()=>p.style.opacity=1,20);
+    tick(178,198+i*90);
+    label(250,224+i*90,"condition "+(i+1),{fill:"var(--faint)",size:18,anchor:"start",f:"Space Grotesk",w:500})}));
+  at(2200,()=>fadeUp(label(480,470,"all three — not one",{fill:C.yellow,size:19}),0));
+ }},
+{s:"CORE 4 · THE DECISION RULE",t:"8:25",vo:"One: the problem is naturally recursive — trees, divide-and-conquer, backtracking. Two: the depth is bounded and modest, so log n depth is fine, n depth on huge input is not.",
+ vis:"Boxes 1 and 2.",act:"Both tick green, staggered.",hold:"1400ms",dur:6800,
+ build(){
+  label(480,110,"WHEN TO CHOOSE RECURSION",{fill:C.blue,ls:"0.2em",size:14});
+  const ps=[0,1,2].map(i=>{const p=panel(140,180+i*90,680,72,{stroke:"var(--line)"});
+    return {p,tk:tick(178,198+i*90)}});
+  const L=["the problem is naturally recursive","the depth is bounded and modest","the recursive version is clearly clearer"];
+  const S=["trees · divide-and-conquer · backtracking","log n is fine · n on huge input is not",""];
+  L.forEach((s,i)=>{const a=label(250,216+i*90,s,{fill:i<2?"var(--text)":"var(--faint)",size:18,anchor:"start",f:"Space Grotesk",w:500});
+    if(S[i])label(250,240+i*90,S[i],{size:12.5,anchor:"start"})});
+  at(800,()=>{ps[0].tk.on();ps[0].p.rect.setAttribute("stroke",C.green)});
+  at(2400,()=>{ps[1].tk.on();ps[1].p.rect.setAttribute("stroke",C.green)});
+  at(3600,()=>fadeUp(label(480,470,"log n depth: fine",{fill:C.green,size:16}),0));
+  at(4200,()=>fadeUp(label(480,506,"n depth on huge input: not fine",{fill:C.red,size:16}),0));
+ }},
+{s:"CORE 4 · THE DECISION RULE",t:"8:40",vo:"Three: the recursive version is clearly more readable. If it isn't more readable, you've paid the memory cost for nothing.",
+ vis:"Box 3.",act:"Ticks green.",hold:"1200ms",dur:5600,
+ build(){
+  label(480,110,"WHEN TO CHOOSE RECURSION",{fill:C.blue,ls:"0.2em",size:14});
+  const ps=[0,1,2].map(i=>{const p=panel(140,180+i*90,680,72,{stroke:i<2?C.green:"var(--line)"});
+    const tk=tick(178,198+i*90);if(i<2)tk.on();return {p,tk}});
+  const L=["the problem is naturally recursive","the depth is bounded and modest","the recursive version is clearly clearer"];
+  L.forEach((s,i)=>label(250,224+i*90,s,{fill:"var(--text)",size:18,anchor:"start",f:"Space Grotesk",w:500}));
+  at(800,()=>{ps[2].tk.on();ps[2].p.rect.setAttribute("stroke",C.green)});
+  at(1900,()=>fadeUp(label(480,470,"if it isn't clearer,",{fill:"var(--text)",size:18}),0));
+  at(2300,()=>fadeUp(label(480,510,"you paid the memory cost for nothing",{fill:C.red,size:18}),0));
+ }},
+{s:"CORE 4 · THE DECISION RULE",t:"8:50",vo:"That's why merge sort and quick sort and every tree traversal in this course are written recursively — and why nobody writes a recursive array sum outside a textbook.",
+ vis:"Two icon groups: green tick beside tree/sort icons, red X beside a sum icon.",act:"Icons appear.",hold:"1400ms",dur:6400,
+ build(){
+  line(480,110,480,450,{stroke:"var(--line)",sw:1});
+  label(240,140,"WRITE IT RECURSIVELY",{fill:C.green,ls:"0.14em",size:13});
+  label(720,140,"DON'T",{fill:C.red,ls:"0.24em",size:13});
+  ["merge sort","quick sort","tree traversal","backtracking"].forEach((s,i)=>at(400+i*300,()=>{
+    const p=panel(70,190+i*62,340,50,{stroke:C.green});p.style.opacity=0;setTimeout(()=>p.style.opacity=1,20);
+    label(240,222+i*62,s,{fill:"var(--text)",size:17,f:"Space Grotesk",w:500})}));
+  at(2000,()=>["array sum","linear search","factorial"].forEach((s,i)=>setTimeout(()=>{
+    const p=panel(550,190+i*62,340,50,{stroke:C.red});p.style.opacity=0;setTimeout(()=>p.style.opacity=1,20);
+    label(720,222+i*62,s,{fill:"var(--dim)",size:17,f:"Space Grotesk",w:500})},i*300)));
+  at(4000,()=>fadeUp(label(720,410,"nobody writes these recursively",{fill:C.red,size:15}),0));
+  at(4700,()=>fadeUp(label(720,442,"outside a textbook",{fill:C.red,size:15}),0));
+ }},
+{s:"CLOSE",t:"9:00",vo:"Recap. Iteration wins on memory, constant-factor speed, and crash safety. Recursion wins on readability for naturally recursive problems. Tail recursion converts mechanically to a loop in three steps. Non-tail recursion needs an explicit stack — which moves the memory rather than removing it. And choose recursion only when the problem's shape, the depth, and the readability all agree.",
+ vis:"Five-item summary card.",act:"Instant draw, no stagger.",hold:"2200ms",dur:7800,
+ build(){
+  label(480,58,"RECAP",{fill:C.blue,ls:"0.3em",size:13});
+  const D=[["01","Iteration wins memory, speed, safety","O(1) space · smaller constant · can't overflow"],
+           ["02","Recursion wins readability — when it fits","3 lines vs 15, for a naturally recursive shape"],
+           ["03","Tail → loop, in three steps","invert the base case · body · update statement"],
+           ["04","Non-tail needs your own stack","that moves the memory, it doesn't remove it"],
+           ["05","Choose recursion on all three","shape · depth · readability — not one of them"]];
+  D.forEach((d,i)=>{const y=90+i*88;
+    panel(70,y,820,74);
+    label(102,y+46,d[0],{fill:C.blue,size:14,anchor:"start",f:"IBM Plex Mono"});
+    label(146,y+34,d[1],{fill:"var(--text)",size:18,anchor:"start",f:"Space Grotesk",w:500});
+    label(146,y+58,d[2],{size:12.5,anchor:"start"})});
+ }},
+{s:"CLOSE",t:"9:35",vo:"Exam question: convert this tail-recursive GCD function to an iterative one, then state one situation where you'd keep the recursive version anyway. Pause and answer both.",
+ vis:"Question card with a recursive Euclid GCD shown.",act:"Card slides up.",hold:"2500ms",dur:7200,
+ build(){
+  const g=G({class:"p"});move(g,140,560);
+  E("rect",{width:680,height:350,rx:16,fill:"#141B25",stroke:C.blue,"stroke-width":2},g);
+  const t1=E("text",{x:36,y:50,fill:C.blue,"font-family":"IBM Plex Mono","font-size":12,"letter-spacing":"0.24em"},g);
+  t1.textContent="EXAM QUESTION · 6 MARKS";
+  const t2=E("text",{x:36,y:92,fill:"var(--text)","font-family":"Space Grotesk","font-size":21,"font-weight":500},g);
+  t2.textContent="Euclid's GCD, tail-recursive:";
+  E("rect",{x:36,y:110,width:608,height:96,rx:8,fill:"#0F151E",stroke:"var(--line)","stroke-width":1.5},g);
+  ["int gcd(int a, int b) {","    if (b == 0) return a;","    return gcd(b, a % b);  }"].forEach((s,i)=>{
+    const t=E("text",{x:58,y:140+i*28,fill:"#B9C4D2","font-family":"IBM Plex Mono","font-size":15},g);t.textContent=s});
+  ["(a)  Convert it to an iterative version.","(b)  Name one situation where you'd keep","      the recursive version anyway."].forEach((s,i)=>{
+    const t=E("text",{x:36,y:248+i*30,fill:"var(--text)","font-family":"IBM Plex Mono","font-size":15},g);t.textContent=s});
+  const t3=E("text",{x:36,y:326,fill:"var(--dim)","font-family":"IBM Plex Mono","font-size":14},g);
+  t3.textContent="⏸  Pause and answer both.";
+  at(300,()=>move(g,140,95));
+  at(4200,()=>{const bar2=E("rect",{x:176,y:466,width:0,height:4,rx:2,fill:C.blue});
+    bar2.style.transition="width 2.5s linear";setTimeout(()=>bar2.setAttribute("width",608),30)});
+ }},
+{s:"CLOSE",t:"9:50",vo:"That closes Unit Three. Next: searching and sorting — starting with the two searches, and the one that turns a million comparisons into twenty.",
+ vis:"End card, Unit 4 color bar.",act:"Fade.",hold:"End.",dur:6600,
+ build(){
+  const done=label(110,140,"UNIT 3 — COMPLETE",{fill:C.green,size:13,anchor:"start",ls:"0.24em"});
+  const bar2=E("rect",{x:110,y:160,width:0,height:5,rx:3,fill:C.green,class:"p"});
+  at(300,()=>{bar2.style.transition="width 1s ease";bar2.setAttribute("width",360)});
+  const l=label(110,240,"NEXT · UNIT 4",{fill:"var(--dim)",size:14,anchor:"start",ls:"0.3em"});
+  const a=label(110,300,"Searching",{fill:"var(--text)",size:42,f:"Space Grotesk",w:700,anchor:"start"});
+  const b=label(110,344,"the one that turns a million",{fill:"var(--dim)",size:17,anchor:"start"});
+  const b2=label(110,370,"comparisons into twenty",{fill:"var(--dim)",size:17,anchor:"start"});
+  const c=label(110,424,"VIDEO 14 · SEARCHING & SORTING",{fill:C.yellow,size:13,anchor:"start",ls:"0.16em"});
+  [l,a,b,b2,c].forEach((n,i)=>{n.style.opacity=0;at(900+i*160,()=>n.style.opacity=1)});
+  const g=G({class:"p"});move(g,570,170);g.style.opacity=0;
+  E("rect",{width:330,height:200,rx:12,fill:"#101722",stroke:"var(--line)","stroke-width":1.5},g);
+  for(let i=0;i<8;i++)E("rect",{x:24+i*38,y:60,width:30,height:60,rx:5,fill:i===5?"#122A21":"#161E29",
+    stroke:i===5?C.green:"#232C38","stroke-width":1.4},g);
+  const t=E("text",{x:165,y:44,fill:C.yellow,"font-family":"IBM Plex Mono","font-size":14,"text-anchor":"middle"},g);
+  t.textContent="1,000,000  →  20";
+  const t2=E("text",{x:165,y:158,fill:C.green,"font-family":"IBM Plex Mono","font-size":13,"text-anchor":"middle"},g);
+  t2.textContent="binary search";
+  at(1400,()=>g.style.opacity=1);
+  at(4600,()=>fadeUp(label(480,500,"SUBSCRIBE · UNIT 4 STARTS NEXT",{size:12,ls:"0.2em"}),0));
+ }}
+];
+
+/* small helper used by beat 1 for the check path */
+function drawIn2(p,ms){const len=p.getTotalLength();p.style.strokeDasharray=len;p.style.strokeDashoffset=len;
+  requestAnimationFrame(()=>{p.style.transition=`stroke-dashoffset ${ms}ms ease`;p.style.strokeDashoffset=0})}
+
+/* ── runner ── */
+let idx=0,elapsed=0,playing=false,rate=1,queue=[],last=0;
+const tickrow=document.getElementById("tickrow"),secrow=document.getElementById("secrow");
+const total=BEATS.reduce((a,b)=>a+b.dur,0);
+BEATS.forEach((b,i)=>{const t=document.createElement("button");t.className="tick";
+  t.style.flex=b.dur;t.innerHTML='<i></i><span>'+(i+1)+'</span>';
+  t.title="Beat "+(i+1)+" — "+b.s;t.onclick=()=>go(i,playing);tickrow.appendChild(t)});
+let cur=null;BEATS.forEach(b=>{if(!cur||cur.s!==b.s){cur={s:b.s,d:0};const el=document.createElement("div");el.className="sec";el.textContent=b.s;el.dataset.s=b.s;secrow.appendChild(el)}
+  cur.d+=b.dur;secrow.lastChild.style.flex=cur.d});
+
+function go(i,autoplay){
+  idx=Math.max(0,Math.min(BEATS.length-1,i));elapsed=0;queue=[];
+  clearStage();const b=BEATS[idx];
+  at=(ms,fn)=>queue.push({ms,fn,done:false});
+  b.build();
+  document.getElementById("bn").textContent=String(idx+1).padStart(2,"0");
+  document.getElementById("bt").textContent=b.t;
+  document.getElementById("f-vo").textContent=b.vo;
+  document.getElementById("f-vis").textContent=b.vis;
+  document.getElementById("f-act").textContent=b.act;
+  document.getElementById("f-hold").textContent=b.hold;
+  [...tickrow.children].forEach((t,k)=>{t.classList.toggle("now",k===idx);t.classList.toggle("done",k<idx)});
+  playing=!!autoplay;paint();
+}
+function paint(){document.getElementById("play").textContent=playing?"❚❚ PAUSE":"▶ PLAY";
+  const t=tickrow.children[idx];t.querySelector("i").style.transform=`scaleX(${elapsed/BEATS[idx].dur})`}
+function frame(ts){const dt=Math.min(64,ts-(last||ts));last=ts;
+  if(playing){elapsed+=dt*rate;
+    queue.forEach(q=>{if(!q.done&&elapsed>=q.ms){q.done=true;q.fn()}});
+    if(elapsed>=BEATS[idx].dur){if(idx<BEATS.length-1)go(idx+1,true);else{playing=false;elapsed=BEATS[idx].dur}}
+    paint()}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+document.getElementById("play").onclick=()=>{if(!playing&&elapsed>=BEATS[idx].dur)go(idx,true);else{playing=!playing;paint()}};
+document.getElementById("next").onclick=()=>go(idx+1,playing);
+document.getElementById("prev").onclick=()=>go(idx-1,playing);
+document.getElementById("replay").onclick=()=>go(idx,true);
+document.querySelectorAll(".rate button").forEach(b=>b.onclick=()=>{rate=parseFloat(b.dataset.r);
+  document.querySelectorAll(".rate button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+addEventListener("keydown",e=>{if(e.target.tagName==="BUTTON"&&e.key===" ")return;
+  if(e.key===" "){e.preventDefault();document.getElementById("play").click()}
+  if(e.key==="ArrowRight")go(idx+1,playing);if(e.key==="ArrowLeft")go(idx-1,playing);
+  if(e.key.toLowerCase()==="r")go(idx,true)});
+
+go(0,false);
+</script>
+</body>
+</html>

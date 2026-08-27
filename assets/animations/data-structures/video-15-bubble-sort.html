@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video 15 — Bubble Sort · Animatic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#080A0D; --panel:#0D1116; --stage:#12161C; --line:#1E252E;
+  --cellf:#28313D; --cells:#3B4756;
+  --blue:#4C8DFF; --green:#3DD68C; --red:#FF6B6B; --yellow:#FFC94D;
+  --text:#E7ECF3; --dim:#7C8899; --faint:#4A5464;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --disp:'Space Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--text);font-family:var(--disp)}
+body{padding:18px 16px 60px;max-width:1180px;margin:0 auto}
+
+/* ── masthead ── */
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.slate{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--ink);background:var(--yellow);padding:3px 8px;border-radius:3px;font-weight:600}
+h1{font-size:clamp(19px,4vw,27px);font-weight:700;letter-spacing:-.02em;margin:0}
+.meta{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.06em;margin-left:auto}
+
+/* ── stage ── */
+.stagewrap{margin-top:14px;position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--stage)}
+svg#stage{display:block;width:100%;height:auto;background:
+  linear-gradient(rgba(76,141,255,.035) 1px,transparent 1px) 0 0/100% 36px,
+  linear-gradient(90deg,rgba(76,141,255,.035) 1px,transparent 1px) 0 0/36px 100%,
+  var(--stage)}
+.badge{position:absolute;top:10px;left:12px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--faint)}
+.badge b{color:var(--blue);font-weight:600}
+
+/* ── ruler (signature) ── */
+.ruler{margin-top:12px}
+.secrow,.tickrow{display:flex;gap:2px}
+.secrow{margin-bottom:5px}
+.sec{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--faint);border-top:1px solid var(--line);padding-top:4px;overflow:hidden;white-space:nowrap}
+.tick{height:26px;background:#131922;border:0;padding:0;border-radius:2px;position:relative;cursor:pointer;overflow:hidden}
+.tick:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tick i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:var(--faint)}
+.tick.done i{transform:scaleX(1)}
+.tick.now i{background:var(--blue)}
+.tick span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-size:9px;color:var(--dim)}
+.tick.now span{color:#fff}
+
+/* ── transport ── */
+.transport{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+button.ctl{font-family:var(--mono);font-size:12px;color:var(--text);background:#131922;border:1px solid var(--line);border-radius:6px;padding:9px 13px;cursor:pointer}
+button.ctl:hover{border-color:var(--faint)}
+button.ctl:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.ctl.primary{background:var(--blue);color:#06101F;border-color:var(--blue);font-weight:600;min-width:96px}
+.rate{margin-left:auto;display:flex;gap:2px}
+.rate button{padding:9px 10px}
+.rate button[aria-pressed="true"]{background:#1B2431;border-color:var(--faint);color:var(--yellow)}
+
+/* ── spec sheet ── */
+.spec{margin-top:18px;display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+.vo{border-left:2px solid var(--yellow);padding:2px 0 2px 14px}
+.vo .lab,.fld .lab{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--dim)}
+.vo p{margin:6px 0 0;font-size:clamp(16px,2.4vw,20px);line-height:1.45;letter-spacing:-.01em}
+.fields{display:grid;gap:10px}
+.fld{border-left:1px solid var(--line);padding-left:14px}
+.fld p{margin:4px 0 0;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:#B9C4D2}
+.fld.hold p{color:var(--green)}
+footer{margin-top:26px;border-top:1px solid var(--line);padding-top:12px;font-family:var(--mono);font-size:11px;color:var(--faint);line-height:1.7}
+@media(max-width:760px){.spec{grid-template-columns:1fr}.meta{margin-left:0;width:100%}.tick span{display:none}}
+
+/* ── stage element transitions ── */
+.p{transition:transform .55s cubic-bezier(.2,.8,.25,1),opacity .4s ease,fill .3s ease,stroke .3s ease}
+.fast{transition:transform .25s ease,opacity .2s ease,fill .12s ease}
+.q{transition:none}
+@keyframes shake{0%,100%{transform:translate(var(--tx),var(--ty))}25%{transform:translate(calc(var(--tx) - 7px),var(--ty))}75%{transform:translate(calc(var(--tx) + 7px),var(--ty))}}
+.shake{animation:shake .28s 2}
+@media(prefers-reduced-motion:reduce){.p,.fast{transition-duration:.01ms}}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="slate">VID 15</span>
+  <h1>Bubble Sort</h1>
+  <span class="meta">UNIT 4 · TARGET 9:30 · 36 BEATS · ANIMATIC v1</span>
+</header>
+
+<div class="stagewrap">
+  <svg id="stage" viewBox="0 0 960 540" role="img" aria-label="Animation stage"></svg>
+  <div class="badge">BEAT <b id="bn">01</b> · <span id="bt">0:00</span></div>
+</div>
+
+<div class="ruler">
+  <div class="secrow" id="secrow"></div>
+  <div class="tickrow" id="tickrow"></div>
+</div>
+
+<div class="transport">
+  <button class="ctl" id="prev" aria-label="Previous beat">◀ PREV</button>
+  <button class="ctl primary" id="play">▶ PLAY</button>
+  <button class="ctl" id="next" aria-label="Next beat">NEXT ▶</button>
+  <button class="ctl" id="replay">↻ BEAT</button>
+  <div class="rate" role="group" aria-label="Playback rate">
+    <button class="ctl" data-r="0.5">.5×</button>
+    <button class="ctl" data-r="1" aria-pressed="true">1×</button>
+    <button class="ctl" data-r="2">2×</button>
+  </div>
+</div>
+
+<div class="spec">
+  <div class="vo"><span class="lab">VO</span><p id="f-vo"></p></div>
+  <div class="fields">
+    <div class="fld"><span class="lab">VIS</span><p id="f-vis"></p></div>
+    <div class="fld"><span class="lab">ACT</span><p id="f-act"></p></div>
+    <div class="fld hold"><span class="lab">HOLD</span><p id="f-hold"></p></div>
+  </div>
+</div>
+
+<footer>
+  ANIMATIC RUNS AT STORYBOARD PACE — REAL CUT IS TIMED TO VO (9:30).<br>
+  KEYS: SPACE PLAY/PAUSE · ← → STEP BEAT · R REPLAY BEAT.<br>
+  THIS FILE IS THE FORMAT SPEC. CLONE FOR VIDEOS 02–48; REPLACE THE BEATS ARRAY ONLY.
+</footer>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const stage=document.getElementById("stage");
+let layer=document.createElementNS(NS,"g");stage.appendChild(layer);
+
+/* ── primitive kit ── */
+function E(t,a={},p){const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);(p||layer).appendChild(n);return n}
+function G(a={},p){return E("g",a,p)}
+function move(n,x,y){n.style.setProperty("--tx",x+"px");n.style.setProperty("--ty",y+"px");n.style.transform=`translate(${x}px,${y}px)`}
+function cell(x,y,o={}){const w=o.w||46,h=o.h||46;
+  const g=G({class:o.cls||"p"});move(g,x,y);
+  const r=E("rect",{width:w,height:h,rx:o.rx??9,fill:o.fill||"var(--cellf)",stroke:o.stroke||"var(--cells)","stroke-width":1.5,class:o.cls||"p"},g);
+  if(o.label!=null)E("text",{x:w/2,y:h/2+5,fill:o.tf||"var(--dim)","font-family":"IBM Plex Mono","font-size":13,"text-anchor":"middle"},g).textContent=o.label;
+  g.rect=r;g.opacity=v=>g.style.opacity=v;return g}
+function label(x,y,s,o={}){const t=E("text",{x,y,fill:o.fill||"var(--dim)","font-family":o.f||"IBM Plex Mono","font-size":o.size||13,"text-anchor":o.anchor||"middle","letter-spacing":o.ls||0,class:o.cls||"p","font-weight":o.w||400},o.p);t.textContent=s;if(o.o!=null)t.style.opacity=o.o;return t}
+function line(x1,y1,x2,y2,o={}){return E("line",{x1,y1,x2,y2,stroke:o.stroke||"var(--cells)","stroke-width":o.sw||2,"stroke-linecap":"round",class:"p",...(o.attrs||{})})}
+function drawIn(l,ms,delay){const len=Math.hypot(l.x2.baseVal.value-l.x1.baseVal.value,l.y2.baseVal.value-l.y1.baseVal.value);
+  l.style.strokeDasharray=len;l.style.strokeDashoffset=len;l.style.transition="none";
+  requestAnimationFrame(()=>{l.style.transition=`stroke-dashoffset ${ms||420}ms cubic-bezier(.3,.7,.3,1) ${delay||0}ms, stroke .3s`;l.style.strokeDashoffset=0});return l}
+function arrow(x1,y1,x2,y2,o={}){const l=line(x1,y1,x2,y2,o);l.setAttribute("marker-end","url(#ah)");return l}
+function chip(x,y,s,o={}){const g=G({class:"p"});move(g,x,y);const w=o.w||(s.length*8.4+22);
+  const r=E("rect",{width:w,height:28,rx:14,fill:o.fill||"#1A2230",stroke:o.stroke||"var(--line)","stroke-width":1.5,class:"p"},g);
+  const t=E("text",{x:w/2,y:19,fill:o.tf||"var(--text)","font-family":"IBM Plex Mono","font-size":12,"text-anchor":"middle",class:"p"},g);t.textContent=s;
+  g.rect=r;g.txt=t;g.w=w;return g}
+function nodeBox(x,y,s,o={}){const g=G({class:"p"});move(g,x,y);const w=o.w||64,h=o.h||44;
+  const r=E("rect",{width:w,height:h,rx:8,fill:"#1B2431",stroke:o.stroke||"var(--cells)","stroke-width":1.8,class:"p"},g);
+  const t=E("text",{x:w/2,y:h/2+5,fill:"var(--text)","font-family":"IBM Plex Mono","font-size":14,"text-anchor":"middle",class:"p"},g);t.textContent=s;
+  g.rect=r;g.txt=t;return g}
+function circleNode(cx,cy,s,o={}){const g=G({class:"p"});
+  const c=E("circle",{cx,cy,r:o.r||24,fill:"#1B2431",stroke:o.stroke||"var(--cells)","stroke-width":1.8,class:"p"},g);
+  const t=E("text",{x:cx,y:cy+5,fill:"var(--text)","font-family":"IBM Plex Mono","font-size":13,"text-anchor":"middle",class:"p"},g);t.textContent=s;
+  g.c=c;g.txt=t;return g}
+function fadeUp(n,d){n.style.opacity=0;setTimeout(()=>n.style.opacity=1,d||0);return n}
+function defs(){const d=E("defs",{});const m=E("marker",{id:"ah",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto-start-reverse"},d);
+  E("path",{d:"M0 0 L10 5 L0 10 z",fill:"var(--cells)"},m)}
+function clearStage(){layer.remove();layer=document.createElementNS(NS,"g");stage.appendChild(layer);defs()}
+const C={blue:"var(--blue)",green:"var(--green)",red:"var(--red)",yellow:"var(--yellow)",grey:"var(--cellf)"};
+
+/* ── beats ── */
+let at; // scheduler injected per beat
+
+/* ── extra primitives for Video 15 ── */
+function panel(x,y,w,h,o={}){const g=G({class:"p"});move(g,x,y);
+  const r=E("rect",{width:w,height:h,rx:10,fill:o.fill||"#131A24",stroke:o.stroke||"var(--line)","stroke-width":o.sw||1.5,class:"p"},g);
+  g.rect=r;g.w=w;g.h=h;return g}
+function code(g,lines,o={}){const out=[];lines.forEach((s,i)=>{
+  const n=E("text",{x:o.x||18,y:(o.y||36)+i*(o.lh||28),fill:o.fill||"#B9C4D2","font-family":"IBM Plex Mono","font-size":o.size||13,class:"p"},g);
+  n.textContent=s;out.push(n)});return out}
+function bracket(x1,x2,y,txt,col,o={}){const g=G({class:"p"});const d=o.down?-1:1;
+  E("path",{d:`M${x1} ${y} v${-10*d} H${x2} v${10*d}`,stroke:col,"stroke-width":2,fill:"none",class:"p"},g);
+  const t=E("text",{x:(x1+x2)/2,y:y-16*d+(o.down?14:0),fill:col,"font-family":"IBM Plex Mono",
+    "font-size":o.size||13,"text-anchor":"middle",class:"p"},g);t.textContent=txt;g.txt=t;return g}
+function terms(cx,y,parts,size,o={}){const cw=size*0.6;
+  const total=parts.reduce((a,p)=>a+p.t.length,0)*cw;
+  let x=(o.anchor==="start")?cx:cx-total/2;const out=[];
+  parts.forEach(p=>{const t=E("text",{x,y,fill:p.c||"var(--text)","font-family":"IBM Plex Mono",
+    "font-size":size,"text-anchor":"start",class:"p"});t.textContent=p.t;out.push(t);x+=p.t.length*cw});
+  return out}
+function hatchDefs(){const d=E("defs",{});
+  const p=E("pattern",{id:"hz2",width:12,height:12,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},d);
+  E("rect",{width:12,height:12,fill:"rgba(255,107,107,.10)"},p);
+  E("line",{x1:0,y1:0,x2:0,y2:12,stroke:"rgba(255,107,107,.55)","stroke-width":4},p)}
+
+/* ── srow: a sortable row. Items own their value AND their slot,
+   so .swap(a,b) arcs them over each other and the state stays honest. ── */
+function srow(vals,x0,y,cw,o={}){
+  const h=o.h||76, gap=o.gap||10, W=cw-gap;
+  const slotX=i=>x0+i*cw;
+  const items=vals.map((v,i)=>{
+    const g=G({class:"p"});
+    const r=E("rect",{width:W,height:h,rx:9,fill:"var(--cellf)",stroke:"var(--cells)","stroke-width":1.8,class:"p"},g);
+    const t=E("text",{x:W/2,y:h/2+9,fill:"var(--text)","font-family":"IBM Plex Mono",
+      "font-size":o.size||26,"text-anchor":"middle",class:"p"},g);
+    t.textContent=v;move(g,slotX(i),y);
+    return {g,r,t,v}});
+  const order=items.slice();
+  const api={
+    items,order,x:slotX,cx:i=>slotX(i)+W/2,y,h,W,
+    at:p=>order[p],
+    tint(p,col){const it=order[p];it.r.setAttribute("stroke",col);
+      it.r.setAttribute("fill",col===C.green?"#122A21":col===C.yellow?"#2A2415":
+        col===C.red?"#2A1618":col===C.blue?"#12213A":"var(--cellf)")},
+    reset(p){const it=order[p];it.r.setAttribute("stroke","var(--cells)");
+      it.r.setAttribute("fill","var(--cellf)")},
+    lock(p){const it=order[p];it.r.setAttribute("stroke",C.green);
+      it.r.setAttribute("fill","#122A21");it.t.setAttribute("fill",C.green)},
+    swap(a,b){
+      const ia=order[a], ib=order[b];
+      ia.g.style.transition="transform .42s cubic-bezier(.4,0,.3,1)";
+      ib.g.style.transition="transform .42s cubic-bezier(.4,0,.3,1)";
+      move(ia.g,slotX(a),y-52);move(ib.g,slotX(b),y+52);
+      setTimeout(()=>{move(ia.g,slotX(b),y-52);move(ib.g,slotX(a),y+52)},220);
+      setTimeout(()=>{move(ia.g,slotX(b),y);move(ib.g,slotX(a),y)},460);
+      order[a]=ib;order[b]=ia;},
+    vals(){return order.map(it=>it.v)}
+  };
+  if(o.idx)vals.forEach((v,i)=>label(slotX(i)+W/2,y+h+26,i,{size:11}));
+  return api}
+
+/* real bubble sort trace: [{i,j,swap}] */
+function bubbleSteps(a){const arr=a.slice(),out=[];
+  for(let i=0;i<arr.length-1;i++)
+    for(let j=0;j<arr.length-1-i;j++){
+      const sw=arr[j]>arr[j+1];out.push({i,j,swap:sw});
+      if(sw){const t=arr[j];arr[j]=arr[j+1];arr[j+1]=t}}
+  return out}
+
+const A6=[5,1,4,2,8,3];
+const A8=[7,2,9,4,1,8,3,6];
+
+const BEATS=[
+{s:"HOOK",t:"0:00",vo:"Bubble sort is the sort nobody uses. It's slower than everything else on this syllabus, and no serious library ships it.",
+ vis:"Row of 8 unsorted cells.",act:"Cells draw; a red O(n²) chip stamps in the corner.",hold:"1000ms",dur:5400,
+ build(){
+  const r=srow(A8,120,220,90,{h:82});
+  A8.forEach((v,i)=>at(200+i*130,()=>r.tint(i,C.blue)));
+  at(1400,()=>A8.forEach((v,i)=>setTimeout(()=>r.reset(i),i*80)));
+  at(2400,()=>{const c=chip(680,90,"O(n²)",{w:200,stroke:C.red,tf:C.red});
+    c.rect.setAttribute("height",64);c.txt.setAttribute("y",41);c.txt.setAttribute("font-size",28);
+    c.style.opacity=0;setTimeout(()=>c.style.opacity=1,20)});
+  at(3200,()=>fadeUp(label(400,430,"nobody uses it",{fill:C.red,size:22}),0));
+  at(3900,()=>fadeUp(label(400,478,"no serious library ships it",{size:16}),0));
+ }},
+{s:"HOOK",t:"0:10",vo:"So why is it in every course on earth? Because it's the only sort where you can see the mechanism with no explanation at all. Watch.",
+ vis:"Same row.",act:"Full sort plays at speed, adjacent swaps arcing, largest values visibly migrating rightward, greens accumulating from the right edge.",hold:"1400ms",dur:8200,
+ build(){
+  label(480,110,"watch it, with no explanation at all",{fill:C.yellow,size:17});
+  const r=srow(A8,120,230,90,{h:82});
+  const steps=bubbleSteps(A8);
+  let t=700;
+  steps.forEach((s,k)=>{
+    at(t,()=>{r.tint(s.j,C.yellow);r.tint(s.j+1,C.yellow);
+      if(s.swap)r.swap(s.j,s.j+1);
+      setTimeout(()=>{r.reset(s.j);r.reset(s.j+1)},170)});
+    if(k===steps.length-1||steps[k+1].i!==s.i)
+      at(t+220,()=>r.lock(A8.length-1-s.i));
+    t+=185});
+  at(t+400,()=>{for(let i=0;i<8;i++)r.lock(i)});
+  at(t+900,()=>fadeUp(label(480,420,"big values rise to the end",{fill:C.green,size:19}),0));
+ }},
+{s:"HOOK",t:"0:22",vo:"Big values rise to the end, one position at a time, like bubbles. That's the name, and that's the whole idea.",
+ vis:"Title card.",act:'"BUBBLE SORT" types on.',hold:"600ms",dur:5400,
+ build(){
+  const r=srow([1,2,3,4,6,7,8,9],120,150,90,{h:64,size:22});
+  at(200,()=>{for(let i=0;i<8;i++)setTimeout(()=>r.lock(i),i*70)});
+  at(900,()=>[0,1,2].forEach(k=>setTimeout(()=>{
+    const b=E("circle",{cx:220+k*250,cy:250,r:8,fill:"none",stroke:C.blue,"stroke-width":2,class:"p"});
+    b.style.transition="transform 1.4s ease, opacity 1.4s ease";
+    setTimeout(()=>{move(b,70,-90);b.style.opacity=0},30)},k*300)));
+  const t=label(480,340,"",{fill:C.yellow,size:54,f:"Space Grotesk",w:700,ls:"0.02em"});
+  const full="BUBBLE SORT";
+  for(let i=0;i<=full.length;i++)at(1400+i*95,()=>t.textContent=full.slice(0,i)+(i<full.length?"▌":""));
+  at(1400+full.length*95+140,()=>{t.textContent=full;
+    fadeUp(label(480,392,"one position at a time, like bubbles",{size:15,ls:"0.06em"}),0)});
+ }},
+{s:"PROMISE",t:"0:30",vo:"The algorithm, a full trace, the two loop bounds people get wrong, the optimization that makes the best case linear, and the complexity in all three cases.",
+ vis:"Three chips: Trace · Bounds · Optimize.",act:"Stagger 150ms.",hold:"500ms",dur:4600,
+ build(){
+  label(480,150,"IN THIS VIDEO",{ls:"0.28em",size:12});
+  ["The full trace","The two loop bounds","The swap-flag optimization"].forEach((s,i)=>{
+    const c=chip(-360,230+i*66,s,{w:320});c.rect.setAttribute("height",46);c.txt.setAttribute("y",28);c.style.opacity=0;
+    const n=label(276,230+i*66+29,"0"+(i+1),{fill:C.yellow,size:13});n.style.opacity=0;
+    at(200+i*150,()=>{move(c,320,230+i*66);c.style.opacity=1;n.style.opacity=1})});
+ }},
+{s:"CORE 1 · THE IDEA",t:"0:50",vo:"One rule. Compare each pair of adjacent elements. If they're in the wrong order, swap them.",
+ vis:"Two cells: 5 and 3.",act:"Both turn yellow; then arc over each other and land as 3, 5.",hold:"1200ms",dur:5800,
+ build(){
+  label(480,110,"ONE RULE",{fill:C.yellow,ls:"0.32em",size:15});
+  const r=srow([5,3],380,230,120,{h:100,size:38});
+  at(700,()=>{r.tint(0,C.yellow);r.tint(1,C.yellow)});
+  at(1400,()=>fadeUp(label(480,200,"5  >  3 ?",{fill:C.yellow,size:24,f:"IBM Plex Mono"}),0));
+  at(2200,()=>r.swap(0,1));
+  at(2900,()=>{r.tint(0,C.green);r.tint(1,C.green)});
+  at(3400,()=>fadeUp(label(480,410,"wrong order → swap",{fill:C.green,size:20}),0));
+  at(4300,()=>fadeUp(label(480,470,"that is the entire mechanism",{size:16}),0));
+ }},
+{s:"CORE 1 · THE IDEA",t:"1:02",vo:"That's it. Every other sort in this unit is a cleverer answer to the same question — bubble sort is the most direct one possible.",
+ vis:"Pair holds.",act:"Pair greens briefly.",hold:"900ms",dur:5000,
+ build(){
+  const r=srow([3,5],380,200,120,{h:100,size:38});
+  at(400,()=>{r.tint(0,C.green);r.tint(1,C.green)});
+  at(1200,()=>fadeUp(label(480,370,"every sort in this unit answers the same question",{size:17}),0));
+  at(2200,()=>fadeUp(label(480,420,"\"which pair is out of order?\"",{fill:C.yellow,size:19}),0));
+  at(3200,()=>fadeUp(label(480,480,"bubble sort just answers it the most directly",{fill:C.blue,size:16}),0));
+ }},
+{s:"CORE 1 · THE IDEA",t:"1:15",vo:"Now apply it across a whole array. Compare positions zero and one. Then one and two. Then two and three — sliding a window of two, left to right.",
+ vis:"Row of 6 cells: 5 1 4 2 8 3.",act:"A two-cell bracket slides right one position at a time, both cells yellow at each stop.",hold:"1400ms",dur:7000,
+ build(){
+  const r=srow(A6,180,220,104,{h:88,idx:true});
+  const win=E("rect",{x:r.x(0)-6,y:214,width:206,height:96,rx:11,fill:"none",
+    stroke:C.yellow,"stroke-width":2.5,class:"p"});
+  win.style.opacity=0;
+  at(500,()=>win.style.opacity=1);
+  const cap=label(480,150,"",{fill:C.yellow,size:19,f:"IBM Plex Mono"});
+  for(let j=0;j<5;j++)at(700+j*900,()=>{
+    win.style.transition="x .35s ease";win.setAttribute("x",r.x(j)-6);
+    if(j)r.reset(j-1);
+    r.tint(j,C.yellow);r.tint(j+1,C.yellow);
+    cap.textContent="compare  ["+j+"]  and  ["+(j+1)+"]"});
+  at(5600,()=>fadeUp(label(480,420,"a window of two, sliding left to right",{size:17}),0));
+ }},
+{s:"CORE 1 · THE IDEA",t:"1:35",vo:"Here's what that single pass guarantees. Whatever the largest element is, once the window reaches it, that element gets carried along all the way to the end.",
+ vis:"Same row with 8 marked.",act:"8 lights blue; window reaches it and pushes it right through every remaining comparison until it lands at the last index.",hold:"1600ms",dur:7800,
+ build(){
+  const r=srow(A6,180,230,104,{h:88,idx:true});
+  at(400,()=>{r.tint(4,C.blue);
+    fadeUp(label(r.cx(4),190,"the largest",{fill:C.blue,size:14}),0)});
+  const steps=bubbleSteps(A6).filter(s=>s.i===0);
+  let t=1400;
+  steps.forEach(s=>{
+    at(t,()=>{
+      r.tint(s.j,r.at(s.j).v===8?C.blue:C.yellow);
+      r.tint(s.j+1,r.at(s.j+1).v===8?C.blue:C.yellow);
+      if(s.swap)r.swap(s.j,s.j+1);
+      setTimeout(()=>{[s.j,s.j+1].forEach(p=>{
+        if(r.at(p).v===8)r.tint(p,C.blue);else r.reset(p)})},480)});
+    t+=1000});
+  at(6400,()=>{r.tint(5,C.green);
+    fadeUp(label(480,430,"carried all the way to the end",{fill:C.green,size:18}),0)});
+ }},
+{s:"CORE 1 · THE IDEA",t:"1:52",vo:"So after one pass, the largest element is in its final position — permanently. It never needs to move again.",
+ vis:"Row with last cell green.",act:"Last cell turns green and locks with a small lock icon.",hold:"1300ms",dur:5600,
+ build(){
+  const r=srow([1,4,2,5,3,8],180,220,104,{h:88,idx:true});
+  at(500,()=>r.lock(5));
+  at(1200,()=>{const b=bracket(r.x(5),r.x(5)+94,206,"LOCKED",C.green);
+    b.style.opacity=0;setTimeout(()=>b.style.opacity=1,20)});
+  at(2200,()=>fadeUp(label(480,400,"final position — permanently",{fill:C.green,size:20}),0));
+  at(3200,()=>fadeUp(label(480,452,"it never needs to move again",{size:16}),0));
+  at(4000,()=>{const b=bracket(r.x(0),r.x(4)+94,378,"still unsorted",C.yellow,{down:true});
+    b.style.opacity=0;setTimeout(()=>b.style.opacity=1,20)});
+ }},
+{s:"CORE 1 · THE IDEA",t:"2:02",vo:"Second pass does the same for the second largest. Third pass, the third. Sorted region grows from the right; unsorted region shrinks from the left.",
+ vis:"Row with a growing green tail.",act:"Three passes play quickly; green region grows by one cell each pass.",hold:"1500ms",dur:7600,
+ build(){
+  const r=srow(A6,180,240,104,{h:88});
+  const steps=bubbleSteps(A6);
+  let t=500;
+  steps.forEach((s,k)=>{
+    if(s.i>2)return;
+    at(t,()=>{r.tint(s.j,C.yellow);r.tint(s.j+1,C.yellow);
+      if(s.swap)r.swap(s.j,s.j+1);
+      setTimeout(()=>{r.reset(s.j);r.reset(s.j+1)},200)});
+    if(k===steps.length-1||steps[k+1].i!==s.i){
+      const lp=A6.length-1-s.i;
+      at(t+280,()=>{for(let q=lp;q<6;q++)r.lock(q)})}
+    t+=330});
+  at(5200,()=>fadeUp(label(720,190,"sorted, growing ←",{fill:C.green,size:15}),0));
+  at(5600,()=>fadeUp(label(280,190,"unsorted, shrinking",{fill:C.yellow,size:15}),0));
+  at(6400,()=>fadeUp(label(480,430,"one more element locked, every pass",{size:17}),0));
+ }},
+{s:"CORE 2 · FULL TRACE",t:"2:15",vo:"Full trace. Array: five, one, four, two, eight, three. Pass one.",
+ vis:"Row of 6 cells, pass counter showing 1.",act:"Row resets to initial values.",hold:"800ms",dur:4600,
+ build(){
+  label(180,110,"PASS",{fill:"var(--dim)",ls:"0.24em",size:12,anchor:"start"});
+  label(260,116,"1",{fill:C.yellow,size:30,f:"IBM Plex Mono",anchor:"start"});
+  const r=srow(A6,180,230,104,{h:88,idx:true});
+  A6.forEach((v,i)=>at(300+i*180,()=>{r.tint(i,C.blue);setTimeout(()=>r.reset(i),300)}));
+  at(2000,()=>fadeUp(label(480,420,"5   1   4   2   8   3",{fill:"var(--dim)",size:22,f:"IBM Plex Mono"}),0));
+  at(2900,()=>fadeUp(label(480,470,"six elements · unsorted",{size:15}),0));
+ }},
+{s:"CORE 2 · FULL TRACE",t:"2:25",vo:"Five and one. Five is bigger — swap.",
+ vis:"Positions 0 and 1.",act:"Both yellow; arc swap; result 1 5 4 2 8 3.",hold:"1100ms",dur:5400,
+ build(){
+  label(180,110,"PASS 1",{fill:C.yellow,ls:"0.2em",size:14,anchor:"start"});
+  const r=srow(A6,180,230,104,{h:88,idx:true});
+  at(600,()=>{r.tint(0,C.yellow);r.tint(1,C.yellow)});
+  at(1200,()=>fadeUp(label(480,180,"5  >  1",{fill:C.yellow,size:26,f:"IBM Plex Mono"}),0));
+  at(2000,()=>r.swap(0,1));
+  at(2700,()=>{r.reset(0);r.reset(1)});
+  at(3200,()=>fadeUp(label(480,420,"1   5   4   2   8   3",{fill:C.green,size:24,f:"IBM Plex Mono"}),0));
+  at(4000,()=>fadeUp(label(480,470,"swap 1",{fill:"var(--dim)",size:15}),0));
+ }},
+{s:"CORE 2 · FULL TRACE",t:"2:38",vo:"Five and four. Swap. Five and two. Swap. Notice the five is being dragged along — it keeps winning its comparisons.",
+ vis:"Row.",act:"Two more swaps play, 700ms apart; the 5 cell stays blue throughout to make the dragging visible.",hold:"1400ms",dur:7000,
+ build(){
+  label(180,110,"PASS 1",{fill:C.yellow,ls:"0.2em",size:14,anchor:"start"});
+  const r=srow([1,5,4,2,8,3],180,230,104,{h:88,idx:true});
+  at(300,()=>r.tint(1,C.blue));
+  at(900,()=>{r.tint(2,C.yellow);
+    fadeUp(label(480,180,"5  >  4",{fill:C.yellow,size:24,f:"IBM Plex Mono"}),0)});
+  at(1600,()=>r.swap(1,2));
+  at(2200,()=>{r.reset(1);r.tint(2,C.blue)});
+  at(2900,()=>{r.tint(3,C.yellow);
+    fadeUp(label(480,420,"5  >  2",{fill:C.yellow,size:24,f:"IBM Plex Mono"}),0)});
+  at(3600,()=>r.swap(2,3));
+  at(4200,()=>{r.reset(2);r.tint(3,C.blue)});
+  at(5000,()=>fadeUp(label(480,470,"the 5 is being dragged along",{fill:C.blue,size:19}),0));
+  at(5700,()=>fadeUp(label(480,512,"it keeps winning its comparisons",{size:15}),0));
+ }},
+{s:"CORE 2 · FULL TRACE",t:"2:55",vo:"Five and eight. Eight is bigger, so no swap — and now the eight becomes the one being carried.",
+ vis:"Row.",act:"Both cells yellow, no motion, both return grey; 8 turns blue as 5 dims.",hold:"1300ms",dur:6000,
+ build(){
+  label(180,110,"PASS 1",{fill:C.yellow,ls:"0.2em",size:14,anchor:"start"});
+  const r=srow([1,4,2,5,8,3],180,230,104,{h:88,idx:true});
+  at(300,()=>r.tint(3,C.blue));
+  at(900,()=>{r.tint(3,C.yellow);r.tint(4,C.yellow);
+    fadeUp(label(480,190,"5  >  8 ?",{fill:C.yellow,size:26,f:"IBM Plex Mono"}),0)});
+  at(2000,()=>fadeUp(label(480,145,"NO",{fill:C.green,size:30,f:"Space Grotesk",w:700}),0));
+  at(2600,()=>{r.reset(3);r.reset(4)});
+  at(3200,()=>{r.tint(4,C.blue);
+    fadeUp(label(480,420,"no swap — and the baton passes",{fill:C.blue,size:19}),0)});
+  at(4200,()=>fadeUp(label(480,470,"the 8 is now the one being carried",{size:16}),0));
+ }},
+{s:"CORE 2 · FULL TRACE",t:"3:10",vo:"Eight and three. Swap. End of pass one. Eight is home.",
+ vis:"Row: 1 4 2 5 3 8.",act:"Final swap; last cell greens and locks.",hold:"1400ms",dur:5800,
+ build(){
+  label(180,110,"PASS 1",{fill:C.yellow,ls:"0.2em",size:14,anchor:"start"});
+  const r=srow([1,4,2,5,8,3],180,230,104,{h:88,idx:true});
+  at(300,()=>r.tint(4,C.blue));
+  at(800,()=>{r.tint(4,C.yellow);r.tint(5,C.yellow);
+    fadeUp(label(480,180,"8  >  3",{fill:C.yellow,size:26,f:"IBM Plex Mono"}),0)});
+  at(1600,()=>r.swap(4,5));
+  at(2300,()=>{r.reset(4);r.lock(5)});
+  at(3000,()=>fadeUp(label(480,420,"1   4   2   5   3   8",{fill:"var(--text)",size:24,f:"IBM Plex Mono"}),0));
+  at(3800,()=>fadeUp(label(480,470,"end of pass one — the 8 is home",{fill:C.green,size:19}),0));
+ }},
+{s:"CORE 2 · FULL TRACE",t:"3:22",vo:"Count the comparisons: five of them, for six elements. N minus one.",
+ vis:"Comparison counter showing 5.",act:"Counter highlights.",hold:"1000ms",dur:5000,
+ build(){
+  const r=srow([1,4,2,5,3,8],180,170,104,{h:76,idx:true});
+  r.lock(5);
+  ["5 & 1","5 & 4","5 & 2","5 & 8","8 & 3"].forEach((p,i)=>at(500+i*400,()=>{
+    const c=chip(180+i*136,330,p,{w:120,stroke:C.yellow,tf:C.yellow});
+    c.style.opacity=0;setTimeout(()=>c.style.opacity=1,20)}));
+  at(3000,()=>fadeUp(label(480,430,"5 comparisons",{fill:C.yellow,size:28,f:"IBM Plex Mono"}),0));
+  at(3800,()=>fadeUp(label(480,486,"for 6 elements  —  n − 1",{fill:C.green,size:20,f:"IBM Plex Mono"}),0));
+ }},
+{s:"CORE 2 · FULL TRACE",t:"3:32",vo:"Pass two runs over the first five elements only — no point comparing into the locked region. Four comparisons this time.",
+ vis:"Row with locked last cell.",act:"Pass plays; window stops before the green cell; result 1 2 4 3 5 8; second-last cell locks green.",hold:"1600ms",dur:7600,
+ build(){
+  label(180,110,"PASS 2",{fill:C.yellow,ls:"0.2em",size:14,anchor:"start"});
+  const start=[1,4,2,5,3,8];
+  const r=srow(start,180,230,104,{h:88,idx:true});
+  r.lock(5);
+  at(400,()=>{const b=bracket(r.x(5),r.x(5)+94,206,"locked",C.green);
+    b.style.opacity=0;setTimeout(()=>b.style.opacity=1,20)});
+  const arr=start.slice(),seq=[];
+  for(let j=0;j<4;j++){const sw=arr[j]>arr[j+1];seq.push({j,sw});
+    if(sw){const t=arr[j];arr[j]=arr[j+1];arr[j+1]=t}}
+  let t=1200;
+  seq.forEach(s=>{
+    at(t,()=>{r.tint(s.j,C.yellow);r.tint(s.j+1,C.yellow);
+      if(s.sw)r.swap(s.j,s.j+1);
+      setTimeout(()=>{r.reset(s.j);r.reset(s.j+1)},480)});
+    t+=1100});
+  at(t+200,()=>r.lock(4));
+  at(t+700,()=>fadeUp(label(480,420,"1   2   4   3   5   8",{fill:"var(--text)",size:24,f:"IBM Plex Mono"}),0));
+  at(t+1200,()=>fadeUp(label(480,470,"4 comparisons — one fewer",{fill:C.green,size:18}),0));
+ }},
+{s:"CORE 2 · FULL TRACE",t:"3:52",vo:"Pass three: three comparisons. Pass four: two. Pass five: one. Each pass is one shorter than the last.",
+ vis:"Row.",act:"Three passes play in quick succession, green region growing each time; final row fully green.",hold:"1600ms",dur:7800,
+ build(){
+  const r=srow([1,2,4,3,5,8],180,240,104,{h:88});
+  at(300,()=>{r.lock(4);r.lock(5)});
+  const start=[1,2,4,3,5,8];
+  const arr=start.slice(),seq=[];
+  for(let i=2;i<5;i++){for(let j=0;j<5-i;j++){const sw=arr[j]>arr[j+1];seq.push({i,j,sw});
+    if(sw){const t=arr[j];arr[j]=arr[j+1];arr[j+1]=t}}}
+  let t=900;
+  seq.forEach((s,k)=>{
+    at(t,()=>{r.tint(s.j,C.yellow);r.tint(s.j+1,C.yellow);
+      if(s.sw)r.swap(s.j,s.j+1);
+      setTimeout(()=>{r.reset(s.j);r.reset(s.j+1)},420)});
+    if(k===seq.length-1||seq[k+1].i!==s.i){
+      const lp=5-s.i;
+      at(t+520,()=>{for(let q=lp;q<6;q++)r.lock(q)})}
+    t+=800});
+  const L=["pass 3 · 3 comparisons","pass 4 · 2 comparisons","pass 5 · 1 comparison"];
+  L.forEach((s,i)=>at(1400+i*1900,()=>fadeUp(label(180,150+i*32,s,{fill:C.yellow,size:15,anchor:"start"}),0)));
+  at(6600,()=>{for(let i=0;i<6;i++)r.lock(i);
+    fadeUp(label(480,430,"each pass is one shorter than the last",{fill:C.green,size:18}),0)});
+ }},
+{s:"CORE 2 · FULL TRACE",t:"4:12",vo:"Sorted. Five passes for six elements — again n minus one. And the comparison counts were five, four, three, two, one.",
+ vis:"Fully green row, counts listed beside.",act:"Counts write as a column.",hold:"1400ms",dur:6600,
+ build(){
+  const r=srow([1,2,3,4,5,8],180,150,104,{h:76,idx:true});
+  at(200,()=>{for(let i=0;i<6;i++)setTimeout(()=>r.lock(i),i*90)});
+  at(1200,()=>fadeUp(label(480,110,"SORTED",{fill:C.green,size:24,f:"Space Grotesk",w:700,ls:"0.14em"}),0));
+  at(1700,()=>fadeUp(label(480,300,"5 passes for 6 elements  —  n − 1",{fill:C.green,size:18}),0));
+  [["pass 1","5"],["pass 2","4"],["pass 3","3"],["pass 4","2"],["pass 5","1"]].forEach((p,i)=>
+    at(2400+i*380,()=>{const y=350+i*36;
+      const a=label(430,y,p[0],{fill:"var(--dim)",size:15,f:"IBM Plex Mono",anchor:"end"});
+      const b=label(540,y,p[1],{fill:C.yellow,size:19,f:"IBM Plex Mono",anchor:"start"});
+      a.style.opacity=0;b.style.opacity=0;
+      setTimeout(()=>{a.style.opacity=1;b.style.opacity=1},20)}));
+  at(4600,()=>fadeUp(label(480,530,"5 + 4 + 3 + 2 + 1  =  15 comparisons",{fill:C.yellow,size:16,f:"IBM Plex Mono"}),0));
+ }},
+{s:"CORE 3 · CODE & BOUNDS",t:"4:45",vo:"Now the code, and the two bounds that cost marks.",
+ vis:"Empty code panel.",act:"Panel outlines.",hold:"500ms",dur:4000,
+ build(){
+  label(480,110,"THE CODE",{fill:C.blue,ls:"0.32em",size:15});
+  at(400,()=>{const p=panel(140,170,680,250,{stroke:"var(--line)"});p.style.opacity=0;
+    p.rect.setAttribute("stroke-dasharray","8 8");setTimeout(()=>p.style.opacity=1,20)});
+  at(1400,()=>fadeUp(label(480,470,"two bounds — and both of them cost marks",{fill:C.red,size:17}),0));
+ }},
+{s:"CORE 3 · CODE & BOUNDS",t:"4:55",vo:"Outer loop: i from zero to n minus two. That's n minus one passes — not n. The last element is sorted by elimination once everything else is placed.",
+ vis:"Code line: for (i = 0; i < n-1; i++).",act:"Line types; the n-1 pulses yellow.",hold:"1400ms",dur:6800,
+ build(){
+  panel(140,150,680,120,{stroke:C.blue});
+  const T=terms(480,220,[{t:"for (i = 0; i < ",c:"#B9C4D2"},{t:"n-1",c:C.yellow},{t:"; i++)",c:"#B9C4D2"}],24);
+  T.forEach(t=>t.style.opacity=0);
+  at(400,()=>T.forEach((t,i)=>setTimeout(()=>t.style.opacity=1,i*300)));
+  for(let k=0;k<3;k++){
+    at(1600+k*500,()=>T[1].setAttribute("font-size",32));
+    at(1850+k*500,()=>T[1].setAttribute("font-size",24))}
+  at(3200,()=>fadeUp(label(480,320,"n − 1 passes — not n",{fill:C.yellow,size:22}),0));
+  const r=srow([1,2,3,4,5,8],230,370,90,{h:60,size:20});
+  at(4000,()=>{for(let i=1;i<6;i++)setTimeout(()=>r.lock(i),i*100)});
+  at(4900,()=>{r.tint(0,C.green);
+    fadeUp(label(480,500,"the last one is sorted by elimination",{fill:C.green,size:16}),0)});
+ }},
+{s:"CORE 3 · CODE & BOUNDS",t:"5:12",vo:"Inner loop: j from zero to n minus i minus two. That minus i is what shrinks the pass — it skips the region already locked.",
+ vis:"Code line: for (j = 0; j < n-i-1; j++).",act:"Line types; the -i pulses yellow; beside it the green locked region highlights on a mini array.",hold:"1600ms",dur:7400,
+ build(){
+  panel(140,130,680,110,{stroke:C.blue});
+  const T=terms(480,195,[{t:"for (j = 0; j < n",c:"#B9C4D2"},{t:"-i",c:C.yellow},{t:"-1; j++)",c:"#B9C4D2"}],24);
+  at(600,()=>{for(let k=0;k<3;k++){
+    setTimeout(()=>T[1].setAttribute("font-size",34),k*500);
+    setTimeout(()=>T[1].setAttribute("font-size",24),k*500+250)}});
+  at(2200,()=>fadeUp(label(480,290,"the −i is what shrinks the pass",{fill:C.yellow,size:19}),0));
+  const r=srow([1,4,2,5,3,8],230,350,90,{h:64,size:20});
+  at(2900,()=>{r.lock(5);
+    const b=bracket(r.x(5),r.x(5)+80,336,"skip",C.green);
+    b.style.opacity=0;setTimeout(()=>b.style.opacity=1,20)});
+  at(3900,()=>{const b=bracket(r.x(0),r.x(4)+80,336,"j runs here only",C.yellow);
+    b.style.opacity=0;setTimeout(()=>b.style.opacity=1,20)});
+  at(5000,()=>fadeUp(label(480,480,"never compare into a region already locked",{size:16}),0));
+ }},
+{s:"CORE 3 · CODE & BOUNDS",t:"5:32",vo:"Forget the minus i and it still sorts — you just do unnecessary comparisons over already-sorted data. Forget the minus one and you read past the end of the array, which is video five's bug all over again.",
+ vis:"Mini array with an out-of-bounds read.",act:"Comparison reaches past the wall into a red hatched region.",hold:"1500ms",dur:7600,
+ build(){
+  hatchDefs();
+  label(480,90,"THE TWO FAILURE MODES",{fill:C.red,ls:"0.16em",size:14});
+  at(400,()=>{const p=panel(80,130,800,76,{stroke:C.yellow});p.style.opacity=0;setTimeout(()=>p.style.opacity=1,20);
+    label(120,176,"forget the −i",{fill:C.yellow,size:19,anchor:"start",f:"IBM Plex Mono"});
+    label(840,176,"still sorts — just wasted comparisons",{fill:"var(--dim)",size:15,anchor:"end"})});
+  at(1400,()=>{const p=panel(80,226,800,76,{stroke:C.red});p.style.opacity=0;setTimeout(()=>p.style.opacity=1,20);
+    label(120,272,"forget the −1",{fill:C.red,size:19,anchor:"start",f:"IBM Plex Mono"});
+    label(840,272,"reads past the end of the array",{fill:C.red,size:15,anchor:"end"})});
+  const r=srow([1,4,2,5,3,8],240,360,80,{h:64,size:20});
+  at(2600,()=>E("rect",{x:r.x(5)+72,y:352,width:8,height:80,rx:3,fill:C.red,opacity:.85,class:"p"}));
+  at(3200,()=>{const hz=E("rect",{x:r.x(5)+90,y:360,width:150,height:64,rx:8,
+    fill:"url(#hz2)",stroke:C.red,"stroke-width":2,class:"p"});
+    hz.style.opacity=0;setTimeout(()=>hz.style.opacity=1,20)});
+  at(3800,()=>{r.tint(5,C.yellow);
+    const p=E("path",{d:`M${r.cx(5)} 346 C ${r.cx(5)+40} 310, ${r.x(5)+150} 310, ${r.x(5)+160} 354`,
+      stroke:C.red,"stroke-width":3,fill:"none","marker-end":"url(#ah)",class:"p"});drawIn2(p,600)});
+  at(4800,()=>fadeUp(label(r.x(5)+165,402,"???",{fill:C.red,size:22,f:"IBM Plex Mono"}),0));
+  at(5600,()=>fadeUp(label(480,490,"video 05's bug, all over again",{fill:C.red,size:17}),0));
+ }},
+{s:"CORE 3 · CODE & BOUNDS",t:"5:52",vo:"The body: if a of j is greater than a of j plus one, swap. Three lines, using a temporary variable.",
+ vis:"Code body with the swap.",act:"Lines type; a small three-cell animation shows temp holding a value during the exchange.",hold:"1500ms",dur:7400,
+ build(){
+  const P=panel(60,120,440,230,{stroke:C.blue});
+  const SRC=["if (a[j] > a[j+1]) {","    t      = a[j];","    a[j]   = a[j+1];","    a[j+1] = t;","}"];
+  const ls=code(P,SRC.map(()=>""),{y:44,lh:40,size:15});
+  SRC.forEach((s,i)=>at(400+i*450,()=>ls[i].textContent=s));
+  const aC=cell(590,150,{w:100,h:80,label:"5",stroke:C.blue,tf:"var(--text)"});
+  const bC=cell(720,150,{w:100,h:80,label:"3",stroke:C.blue,tf:"var(--text)"});
+  const tC=cell(655,300,{w:100,h:80,label:"",stroke:"var(--line)",tf:C.yellow});
+  label(640,254,"a[j]",{fill:"var(--dim)",size:12});label(770,254,"a[j+1]",{fill:"var(--dim)",size:12});
+  label(705,410,"t",{fill:C.yellow,size:16,f:"IBM Plex Mono"});
+  at(2600,()=>{tC.querySelector("text").textContent="5";tC.rect.setAttribute("stroke",C.yellow);
+    tC.rect.setAttribute("fill","#2A2415")});
+  at(3400,()=>aC.querySelector("text").textContent="3");
+  at(4200,()=>{bC.querySelector("text").textContent="5";
+    tC.querySelector("text").textContent="";tC.rect.setAttribute("stroke","var(--line)");
+    tC.rect.setAttribute("fill","#141B25")});
+  at(4900,()=>{aC.rect.setAttribute("stroke",C.green);bC.rect.setAttribute("stroke",C.green)});
+  at(5600,()=>fadeUp(label(480,490,"you cannot exchange two values without a third",{size:16}),0));
+ }},
+{s:"CORE 3 · CODE & BOUNDS",t:"6:10",vo:"Total comparisons: n minus one, plus n minus two, all the way down to one. That's the sum of the first n minus one integers — n times n minus one, over two.",
+ vis:"Sum expression building.",act:"Series writes, then collapses to n(n-1)/2.",hold:"1600ms",dur:7400,
+ build(){
+  label(480,110,"TOTAL COMPARISONS",{fill:C.yellow,ls:"0.24em",size:14});
+  const T=terms(480,220,["(n−1)","  +  (n−2)","  +  (n−3)","  +  …  +  2","  +  1"]
+    .map(p=>({t:p,c:"var(--text)"})),26);
+  T.forEach(t=>t.style.opacity=0);
+  T.forEach((t,i)=>at(500+i*500,()=>t.style.opacity=1));
+  at(3200,()=>fadeUp(label(480,290,"the sum of the first n − 1 integers",{fill:"var(--dim)",size:16}),0));
+  at(4000,()=>drawIn(arrow(480,320,480,370,{stroke:"var(--dim)"}),300));
+  at(4500,()=>{const P=panel(300,390,360,110,{stroke:C.yellow});P.style.opacity=0;
+    setTimeout(()=>P.style.opacity=1,20)});
+  at(4900,()=>{const U=terms(480,458,[{t:"n(n−1) / 2",c:C.yellow}],36);
+    U.forEach(u=>{u.style.opacity=0;setTimeout(()=>u.style.opacity=1,200)})});
+ }},
+{s:"CORE 3 · CODE & BOUNDS",t:"6:22",vo:"Drop the constants and lower terms: O of n squared. Always — regardless of the input.",
+ vis:"Expression collapsing to O(n²).",act:"Terms drop one by one; final in red.",hold:"1300ms",dur:6200,
+ build(){
+  const t1=label(480,180,"n(n−1)/2",{fill:"var(--text)",size:36,f:"IBM Plex Mono"});
+  at(600,()=>t1.textContent="(n² − n)/2");
+  at(1500,()=>{const t2=label(480,265,"(n² − n)/2",{fill:"var(--text)",size:34,f:"IBM Plex Mono"});
+    setTimeout(()=>{t2.textContent="n² − n";t2.setAttribute("fill",C.yellow)},700)});
+  at(2900,()=>{const t3=label(480,345,"n²",{fill:C.red,size:44,f:"IBM Plex Mono"});
+    t3.style.opacity=0;setTimeout(()=>t3.style.opacity=1,20)});
+  at(3700,()=>{const c=chip(370,400,"O(n²)",{w:220,stroke:C.red,tf:C.red});
+    c.rect.setAttribute("height",70);c.txt.setAttribute("y",46);c.txt.setAttribute("font-size",30);
+    c.style.opacity=0;setTimeout(()=>c.style.opacity=1,20)});
+  at(4700,()=>fadeUp(label(480,510,"always — regardless of the input",{fill:C.red,size:17}),0));
+ }},
+{s:"CORE 4 · THE OPTIMIZATION",t:"6:30",vo:"But there's a problem with that 'always'. Give bubble sort an already-sorted array and it still does every single comparison — and makes zero swaps.",
+ vis:"Sorted row of 6 cells.",act:"Full sort plays; all comparisons happen, no cells ever move.",hold:"1500ms",dur:7800,
+ build(){
+  label(480,110,"an array that is ALREADY SORTED",{fill:C.green,size:17});
+  const S=[1,2,3,4,5,6];
+  const r=srow(S,180,220,104,{h:88});
+  const cc=label(300,430,"0",{fill:C.yellow,size:30,f:"IBM Plex Mono"});
+  label(300,470,"comparisons",{fill:"var(--dim)",size:12,ls:"0.14em"});
+  const sc=label(660,430,"0",{fill:C.green,size:30,f:"IBM Plex Mono"});
+  label(660,470,"swaps",{fill:"var(--dim)",size:12,ls:"0.14em"});
+  const steps=bubbleSteps(S);
+  let t=700,n=0;
+  steps.forEach(s=>{
+    at(t,()=>{r.tint(s.j,C.yellow);r.tint(s.j+1,C.yellow);
+      n++;cc.textContent=n;
+      setTimeout(()=>{r.reset(s.j);r.reset(s.j+1)},170)});
+    t+=340});
+  at(t+300,()=>{cc.setAttribute("fill",C.red);
+    fadeUp(label(480,520,"15 comparisons · 0 swaps",{fill:C.red,size:18}),0)});
+ }},
+{s:"CORE 4 · THE OPTIMIZATION",t:"6:48",vo:"Which is a free signal. If a pass completes with no swaps, the array is sorted — there's nothing left out of order.",
+ vis:"Row with a swap counter at zero.",act:"Counter stays 0 through the whole pass, then flashes green.",hold:"1400ms",dur:6400,
+ build(){
+  const S=[1,2,3,4,5,6];
+  const r=srow(S,180,190,104,{h:80});
+  const sc=label(480,370,"swaps this pass:  0",{fill:C.green,size:24,f:"IBM Plex Mono"});
+  const steps=bubbleSteps(S).filter(s=>s.i===0);
+  let t=500;
+  steps.forEach(s=>{
+    at(t,()=>{r.tint(s.j,C.yellow);r.tint(s.j+1,C.yellow);
+      setTimeout(()=>{r.reset(s.j);r.reset(s.j+1)},220)});
+    t+=520});
+  at(t+200,()=>{sc.setAttribute("font-size",30);
+    setTimeout(()=>sc.setAttribute("font-size",24),400)});
+  at(t+900,()=>fadeUp(label(480,440,"zero swaps  →  nothing was out of order",{fill:C.green,size:19}),0));
+  at(t+1500,()=>fadeUp(label(480,490,"a free signal, already sitting there",{size:15}),0));
+ }},
+{s:"CORE 4 · THE OPTIMIZATION",t:"7:02",vo:"So add a flag. Set it false at the start of each pass, true whenever you swap. If it's still false at the end, break out.",
+ vis:"Code panel with the flag added.",act:"Three new lines type in green: flag init, flag set, break condition.",hold:"1600ms",dur:7600,
+ build(){
+  const P=panel(60,110,700,320,{stroke:C.green});
+  const SRC=["for (i = 0; i < n-1; i++) {",
+             "    swapped = 0;",
+             "    for (j = 0; j < n-i-1; j++)",
+             "        if (a[j] > a[j+1]) {",
+             "            swap(a[j], a[j+1]);",
+             "            swapped = 1;",
+             "        }",
+             "    if (!swapped) break;",
+             "}"];
+  const ls=code(P,SRC,{y:42,lh:34,size:15});
+  [1,5,7].forEach(k=>ls[k].style.opacity=0);
+  at(600,()=>{ls[1].style.opacity=1;ls[1].setAttribute("fill",C.green)});
+  at(1000,()=>fadeUp(label(780,158,"◀ false each pass",{fill:C.green,size:13,anchor:"start"}),0));
+  at(2000,()=>{ls[5].style.opacity=1;ls[5].setAttribute("fill",C.green)});
+  at(2400,()=>fadeUp(label(780,294,"◀ true on any swap",{fill:C.green,size:13,anchor:"start"}),0));
+  at(3400,()=>{ls[7].style.opacity=1;ls[7].setAttribute("fill",C.green)});
+  at(3800,()=>fadeUp(label(780,362,"◀ still false → done",{fill:C.green,size:13,anchor:"start"}),0));
+  at(5000,()=>fadeUp(label(480,480,"three lines — and the best case changes class",{fill:C.yellow,size:17}),0));
+ }},
+{s:"CORE 4 · THE OPTIMIZATION",t:"7:20",vo:"Now the best case is one pass — n minus one comparisons, no swaps, done. Omega of n.",
+ vis:"Sorted row.",act:"One pass plays, then an early exit; chip writes Ω(n) green.",hold:"1400ms",dur:6600,
+ build(){
+  label(480,110,"BEST CASE · ALREADY SORTED",{fill:C.green,ls:"0.14em",size:14});
+  const S=[1,2,3,4,5,6];
+  const r=srow(S,180,190,104,{h:80});
+  const steps=bubbleSteps(S).filter(s=>s.i===0);
+  let t=500;
+  steps.forEach(s=>{
+    at(t,()=>{r.tint(s.j,C.yellow);r.tint(s.j+1,C.yellow);
+      setTimeout(()=>{r.reset(s.j);r.reset(s.j+1)},200)});
+    t+=460});
+  at(t+200,()=>{for(let i=0;i<6;i++)r.lock(i);
+    fadeUp(label(480,340,"5 comparisons · 0 swaps",{fill:C.green,size:20,f:"IBM Plex Mono"}),0)});
+  at(t+900,()=>fadeUp(label(480,392,"BREAK",{fill:C.red,size:26,f:"Space Grotesk",w:700,ls:"0.14em"}),0));
+  at(t+1500,()=>{const c=chip(370,430,"Ω(n)",{w:220,stroke:C.green,tf:C.green});
+    c.rect.setAttribute("height",64);c.txt.setAttribute("y",42);c.txt.setAttribute("font-size",28);
+    c.style.opacity=0;setTimeout(()=>c.style.opacity=1,20)});
+ }},
+{s:"CORE 4 · THE OPTIMIZATION",t:"7:32",vo:"That optimization is why bubble sort is sometimes described as adaptive — it gets faster on nearly-sorted data. Without the flag, it isn't adaptive at all.",
+ vis:"Two chips: with flag: Ω(n), without: Ω(n²).",act:"Chips appear staggered.",hold:"1400ms",dur:6200,
+ build(){
+  label(480,110,"ADAPTIVE?",{fill:C.yellow,ls:"0.3em",size:15});
+  at(500,()=>{const p=panel(80,180,360,180,{stroke:C.green});p.style.opacity=0;setTimeout(()=>p.style.opacity=1,20);
+    label(260,235,"WITH the flag",{fill:C.green,size:19,f:"Space Grotesk",w:700});
+    label(260,300,"Ω(n)",{fill:C.green,size:36,f:"IBM Plex Mono"})});
+  at(1600,()=>{const p=panel(520,180,360,180,{stroke:C.red});p.style.opacity=0;setTimeout(()=>p.style.opacity=1,20);
+    label(700,235,"WITHOUT it",{fill:C.red,size:19,f:"Space Grotesk",w:700});
+    label(700,300,"Ω(n²)",{fill:C.red,size:36,f:"IBM Plex Mono"})});
+  at(2900,()=>fadeUp(label(480,420,"adaptive = it gets faster on nearly-sorted data",{size:17}),0));
+  at(3900,()=>fadeUp(label(480,478,"without the flag it isn't adaptive at all",{fill:C.red,size:16}),0));
+ }},
+{s:"CORE 4 · THE OPTIMIZATION",t:"7:45",vo:"Worst case is unchanged though — reverse-sorted input. Every comparison swaps, every pass runs fully. N squared comparisons and n squared swaps, which is the maximum possible.",
+ vis:"Reverse-sorted row.",act:"Sort plays; every comparison produces a swap; swap counter climbs to match the comparison counter.",hold:"1600ms",dur:8200,
+ build(){
+  label(480,100,"WORST CASE · REVERSE SORTED",{fill:C.red,ls:"0.14em",size:14});
+  const S=[6,5,4,3,2,1];
+  const r=srow(S,180,200,104,{h:84});
+  const cc=label(300,420,"0",{fill:C.yellow,size:28,f:"IBM Plex Mono"});
+  label(300,458,"comparisons",{fill:"var(--dim)",size:12,ls:"0.14em"});
+  const sc=label(660,420,"0",{fill:C.red,size:28,f:"IBM Plex Mono"});
+  label(660,458,"swaps",{fill:"var(--dim)",size:12,ls:"0.14em"});
+  const steps=bubbleSteps(S);
+  let t=500,n=0,m=0;
+  steps.forEach(s=>{
+    at(t,()=>{r.tint(s.j,C.yellow);r.tint(s.j+1,C.yellow);
+      n++;cc.textContent=n;
+      if(s.swap){r.swap(s.j,s.j+1);m++;sc.textContent=m}
+      setTimeout(()=>{r.reset(s.j);r.reset(s.j+1)},190)});
+    t+=400});
+  at(t+300,()=>fadeUp(label(480,510,"every single comparison produced a swap",{fill:C.red,size:17}),0));
+ }},
+{s:"CORE 4 · THE OPTIMIZATION",t:"8:00",vo:"Two more properties for the exam. Space is O of one — one temp variable, sorting happens in place. And bubble sort is stable: equal elements never swap past each other, because the condition is strictly greater-than.",
+ vis:"Row with two equal values marked 3a and 3b.",act:"Sort plays; 3a stays before 3b throughout; both highlighted green at the end.",hold:"1700ms",dur:8400,
+ build(){
+  label(480,90,"IN PLACE  ·  AND STABLE",{fill:C.green,ls:"0.18em",size:14});
+  const r=srow([5,3,3,1],280,180,110,{h:82,size:24});
+  const recolour=()=>r.items.forEach(it=>{
+    if(it.t.textContent==="3a")it.t.setAttribute("fill",C.blue);
+    if(it.t.textContent==="3b")it.t.setAttribute("fill",C.yellow)});
+  at(300,()=>{r.at(1).t.textContent="3a";r.at(2).t.textContent="3b";recolour()});
+  const seq=[[0,1,true],[1,2,false],[2,3,true],[0,1,false],[1,2,true],[0,1,false]];
+  let t=1000;
+  seq.forEach(s=>{
+    at(t,()=>{r.tint(s[0],C.yellow);r.tint(s[1],C.yellow);
+      if(s[2])r.swap(s[0],s[1]);
+      setTimeout(()=>{r.reset(s[0]);r.reset(s[1]);recolour()},420)});
+    t+=850});
+  at(t+300,()=>{for(let i=0;i<4;i++)r.lock(i);recolour()});
+  at(t+900,()=>fadeUp(label(480,340,"3a is still before 3b",{fill:C.green,size:20}),0));
+  at(t+1500,()=>fadeUp(label(480,410,"because the test is strictly  >  , not  ≥",{fill:C.yellow,size:17,f:"IBM Plex Mono"}),0));
+  at(t+2000,()=>fadeUp(label(480,470,"O(1) space · sorts in place · stable",{fill:C.green,size:16}),0));
+ }},
+{s:"CLOSE",t:"8:00",vo:"Recap. Compare adjacent pairs, swap if out of order. Each pass locks the next-largest element at the end. N minus one passes, inner loop bounded by n minus i minus one. Worst and average O of n squared; best case O of n with the swap flag. In place, O of one space, and stable.",
+ vis:"Six-item summary card.",act:"Instant draw, no stagger.",hold:"2300ms",dur:8000,
+ build(){
+  label(480,48,"RECAP",{fill:C.yellow,ls:"0.3em",size:13});
+  const D=[["01","Compare adjacent pairs, swap if out of order","the most direct sort possible"],
+           ["02","Each pass locks the next-largest at the end","the sorted region grows from the right"],
+           ["03","n − 1 passes · inner bound n − i − 1","forget the −1 and you read past the end"],
+           ["04","Comparisons: n(n−1)/2  →  O(n²)","worst and average, always"],
+           ["05","With the swap flag: Ω(n) best case","one clean pass, then break — adaptive"],
+           ["06","O(1) space · in place · stable","equal elements never cross, because the test is >"]];
+  D.forEach((d,i)=>{const y=72+i*76;
+    panel(60,y,840,64);
+    label(92,y+40,d[0],{fill:C.yellow,size:13,anchor:"start",f:"IBM Plex Mono"});
+    label(134,y+28,d[1],{fill:"var(--text)",size:17,anchor:"start",f:"Space Grotesk",w:500});
+    label(134,y+50,d[2],{size:12,anchor:"start"})});
+ }},
+{s:"CLOSE",t:"8:40",vo:"Exam question: sort the array six, three, eight, one using bubble sort, and write out the array after each complete pass. Then state the total number of swaps. Pause and do it.",
+ vis:"Question card.",act:"Card slides up.",hold:"2500ms",dur:7200,
+ build(){
+  const g=G({class:"p"});move(g,140,560);
+  E("rect",{width:680,height:330,rx:16,fill:"#141B25",stroke:C.yellow,"stroke-width":2},g);
+  const t1=E("text",{x:36,y:50,fill:C.yellow,"font-family":"IBM Plex Mono","font-size":12,"letter-spacing":"0.24em"},g);
+  t1.textContent="EXAM QUESTION · 5 MARKS";
+  const t2=E("text",{x:36,y:96,fill:"var(--text)","font-family":"Space Grotesk","font-size":22,"font-weight":500},g);
+  t2.textContent="Bubble sort this array:";
+  E("rect",{x:36,y:116,width:608,height:70,rx:8,fill:"#0F151E",stroke:"var(--line)","stroke-width":1.5},g);
+  const t5=E("text",{x:340,y:162,fill:"#B9C4D2","font-family":"IBM Plex Mono","font-size":26,"text-anchor":"middle"},g);
+  t5.textContent="6    3    8    1";
+  ["(a)  Write the array after each complete pass.","(b)  State the total number of swaps."].forEach((s,i)=>{
+    const t=E("text",{x:36,y:224+i*34,fill:"var(--text)","font-family":"IBM Plex Mono","font-size":15},g);t.textContent=s});
+  const t3=E("text",{x:36,y:300,fill:"var(--dim)","font-family":"IBM Plex Mono","font-size":14},g);
+  t3.textContent="⏸  Pause and do it.";
+  at(300,()=>move(g,140,110));
+  at(4200,()=>{const bar2=E("rect",{x:176,y:460,width:0,height:4,rx:2,fill:C.yellow});
+    bar2.style.transition="width 2.5s linear";setTimeout(()=>bar2.setAttribute("width",608),30)});
+ }},
+{s:"CLOSE",t:"9:05",vo:"Next video: selection sort — same complexity, completely different behaviour, and it makes the fewest swaps of any sort here.",
+ vis:"End card.",act:"Fade.",hold:"End.",dur:6400,
+ build(){
+  const l=label(110,200,"NEXT",{fill:"var(--dim)",size:14,anchor:"start",ls:"0.3em"});
+  const a=label(110,262,"Selection Sort",{fill:"var(--text)",size:42,f:"Space Grotesk",w:700,anchor:"start"});
+  const b=label(110,306,"same complexity, completely",{fill:"var(--dim)",size:17,anchor:"start"});
+  const b2=label(110,332,"different behaviour",{fill:"var(--dim)",size:17,anchor:"start"});
+  const c=label(110,392,"VIDEO 16 · UNIT 4",{fill:C.yellow,size:13,anchor:"start",ls:"0.16em"});
+  [l,a,b,b2,c].forEach((n,i)=>{n.style.opacity=0;at(200+i*160,()=>n.style.opacity=1)});
+  const g=G({class:"p"});move(g,570,160);g.style.opacity=0;
+  E("rect",{width:330,height:210,rx:12,fill:"#101722",stroke:"var(--line)","stroke-width":1.5},g);
+  [55,30,80,20,65].forEach((h,i)=>
+    E("rect",{x:34+i*56,y:150-h,width:44,height:h,rx:4,fill:"#161E29",
+      stroke:i===3?C.green:"#2C3644","stroke-width":1.6},g));
+  const t=E("text",{x:165,y:184,fill:C.green,"font-family":"IBM Plex Mono","font-size":13,"text-anchor":"middle"},g);
+  t.textContent="n − 1 swaps · the fewest here";
+  at(1100,()=>g.style.opacity=1);
+  at(4400,()=>fadeUp(label(480,500,"SUBSCRIBE · UNIT 4 CONTINUES",{size:12,ls:"0.2em"}),0));
+ }}
+];
+
+/* small helper used by beat 1 for the check path */
+function drawIn2(p,ms){const len=p.getTotalLength();p.style.strokeDasharray=len;p.style.strokeDashoffset=len;
+  requestAnimationFrame(()=>{p.style.transition=`stroke-dashoffset ${ms}ms ease`;p.style.strokeDashoffset=0})}
+
+/* ── runner ── */
+let idx=0,elapsed=0,playing=false,rate=1,queue=[],last=0;
+const tickrow=document.getElementById("tickrow"),secrow=document.getElementById("secrow");
+const total=BEATS.reduce((a,b)=>a+b.dur,0);
+BEATS.forEach((b,i)=>{const t=document.createElement("button");t.className="tick";
+  t.style.flex=b.dur;t.innerHTML='<i></i><span>'+(i+1)+'</span>';
+  t.title="Beat "+(i+1)+" — "+b.s;t.onclick=()=>go(i,playing);tickrow.appendChild(t)});
+let cur=null;BEATS.forEach(b=>{if(!cur||cur.s!==b.s){cur={s:b.s,d:0};const el=document.createElement("div");el.className="sec";el.textContent=b.s;el.dataset.s=b.s;secrow.appendChild(el)}
+  cur.d+=b.dur;secrow.lastChild.style.flex=cur.d});
+
+function go(i,autoplay){
+  idx=Math.max(0,Math.min(BEATS.length-1,i));elapsed=0;queue=[];
+  clearStage();const b=BEATS[idx];
+  at=(ms,fn)=>queue.push({ms,fn,done:false});
+  b.build();
+  document.getElementById("bn").textContent=String(idx+1).padStart(2,"0");
+  document.getElementById("bt").textContent=b.t;
+  document.getElementById("f-vo").textContent=b.vo;
+  document.getElementById("f-vis").textContent=b.vis;
+  document.getElementById("f-act").textContent=b.act;
+  document.getElementById("f-hold").textContent=b.hold;
+  [...tickrow.children].forEach((t,k)=>{t.classList.toggle("now",k===idx);t.classList.toggle("done",k<idx)});
+  playing=!!autoplay;paint();
+}
+function paint(){document.getElementById("play").textContent=playing?"❚❚ PAUSE":"▶ PLAY";
+  const t=tickrow.children[idx];t.querySelector("i").style.transform=`scaleX(${elapsed/BEATS[idx].dur})`}
+function frame(ts){const dt=Math.min(64,ts-(last||ts));last=ts;
+  if(playing){elapsed+=dt*rate;
+    queue.forEach(q=>{if(!q.done&&elapsed>=q.ms){q.done=true;q.fn()}});
+    if(elapsed>=BEATS[idx].dur){if(idx<BEATS.length-1)go(idx+1,true);else{playing=false;elapsed=BEATS[idx].dur}}
+    paint()}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+document.getElementById("play").onclick=()=>{if(!playing&&elapsed>=BEATS[idx].dur)go(idx,true);else{playing=!playing;paint()}};
+document.getElementById("next").onclick=()=>go(idx+1,playing);
+document.getElementById("prev").onclick=()=>go(idx-1,playing);
+document.getElementById("replay").onclick=()=>go(idx,true);
+document.querySelectorAll(".rate button").forEach(b=>b.onclick=()=>{rate=parseFloat(b.dataset.r);
+  document.querySelectorAll(".rate button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+addEventListener("keydown",e=>{if(e.target.tagName==="BUTTON"&&e.key===" ")return;
+  if(e.key===" "){e.preventDefault();document.getElementById("play").click()}
+  if(e.key==="ArrowRight")go(idx+1,playing);if(e.key==="ArrowLeft")go(idx-1,playing);
+  if(e.key.toLowerCase()==="r")go(idx,true)});
+
+go(0,false);
+</script>
+</body>
+</html>
