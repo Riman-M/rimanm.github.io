@@ -16,27 +16,58 @@
       "kind": "notes",
       "label": "Lecture notes",
       "items": [
-        { "title": "Unit 1 — Introduction and system structure", "file": "assets/course-materials/operating-systems/unit1-introduction.pdf" },
-        { "title": "Unit 2 — Processes and scheduling", "file": "assets/course-materials/operating-systems/unit2-processes.pdf" },
-        { "title": "Unit 3 — Synchronisation and deadlock", "file": "assets/course-materials/operating-systems/unit3-synchronisation.pdf" },
-        { "title": "Unit 4 — Memory management", "file": "assets/course-materials/operating-systems/unit4-memory.pdf" },
-        { "title": "Unit 5 — File systems and I/O", "file": "assets/course-materials/operating-systems/unit5-filesystems.pdf" }
+        {
+          "title": "Unit 1 — Introduction and system structure",
+          "file": "assets/course-materials/operating-systems/unit1-introduction.pdf"
+        },
+        {
+          "title": "Unit 2 — Processes and scheduling",
+          "file": "assets/course-materials/operating-systems/unit2-processes.pdf"
+        },
+        {
+          "title": "Unit 3 — Synchronisation and deadlock",
+          "file": "assets/course-materials/operating-systems/unit3-synchronisation.pdf"
+        },
+        {
+          "title": "Unit 4 — Memory management",
+          "file": "assets/course-materials/operating-systems/unit4-memory.pdf"
+        },
+        {
+          "title": "Unit 5 — File systems and I/O",
+          "file": "assets/course-materials/operating-systems/unit5-filesystems.pdf"
+        }
       ]
     },
     {
       "kind": "assignments",
       "label": "Assignments",
       "items": [
-        { "title": "Assignment 1 — Process scheduling simulation", "file": "assets/course-materials/operating-systems/assignment-1.pdf", "meta": "Due week 5" },
-        { "title": "Assignment 2 — Producer–consumer with semaphores", "file": "assets/course-materials/operating-systems/assignment-2.pdf", "meta": "Due week 9" }
+        {
+          "title": "Assignment 1 — Process scheduling simulation",
+          "file": "assets/course-materials/operating-systems/assignment-1.pdf",
+          "meta": "Due week 5"
+        },
+        {
+          "title": "Assignment 2 — Producer–consumer with semaphores",
+          "file": "assets/course-materials/operating-systems/assignment-2.pdf",
+          "meta": "Due week 9"
+        }
       ]
     },
     {
       "kind": "pyq",
       "label": "Previous year questions",
       "items": [
-        { "title": "End-semester paper", "file": "assets/course-materials/operating-systems/pyq-2024.pdf", "meta": "2024" },
-        { "title": "End-semester paper", "file": "assets/course-materials/operating-systems/pyq-2023.pdf", "meta": "2023" }
+        {
+          "title": "End-semester paper",
+          "file": "assets/course-materials/operating-systems/pyq-2024.pdf",
+          "meta": "2024"
+        },
+        {
+          "title": "End-semester paper",
+          "file": "assets/course-materials/operating-systems/pyq-2023.pdf",
+          "meta": "2023"
+        }
       ]
     }
   ],
@@ -44,5 +75,9 @@
     "Silberschatz, Galvin & Gagne — Operating System Concepts",
     "Tanenbaum & Bos — Modern Operating Systems",
     "Arpaci-Dusseau — Operating Systems: Three Easy Pieces (free online)"
-  ]
+  ],
+  "playlist": {
+    "id": "PLQ6EpyxVxZvs",
+    "title": "Operating System in Easy Language | English, Hindi, Bengali"
+  }
 }

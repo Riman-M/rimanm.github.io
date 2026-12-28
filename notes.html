@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes — Dr. Riman Mandal</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=11">
+</head>
+<body>
+
+<nav>
+  <div class="wrap navrow">
+    <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="" width="22" height="22"> R. Mandal</a>
+    <div class="navlinks">
+      <a href="index.html">Home</a>
+      <a href="index.html#research">Research</a>
+      <a href="publications.html">Publications</a>
+      <a href="teaching.html">Teaching</a>
+      <a href="index.html#contact">Contact</a>
+      <button class="themetoggle" onclick="toggleTheme()" aria-label="Toggle dark mode">Dark</button>
+    </div>
+  </div>
+</nav>
+
+<div class="pageintro">
+  <div class="wrap">
+    <p class="eyebrow"><a href="#" id="n-back" class="backlink">← Back to course</a></p>
+    <h1 id="n-title">Notes</h1>
+    <p class="summary" id="n-meta"></p>
+    <div class="actions" style="margin-top:1.1rem">
+      <a class="btn ghost" id="n-watch" href="#">▶ Watch the animation</a>
+    </div>
+  </div>
+</div>
+
+<section class="band" style="border-top:0;padding-top:1rem">
+  <div class="wrap">
+    <div id="n-body" class="transcript"></div>
+    <p id="n-missing" hidden style="color:var(--muted)">These notes could not be loaded. <a href="teaching.html" class="seelink">Back to teaching →</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Dr. Riman Mandal · Department of Computer Science and Engineering, Galgotias University<br>
+    rimanm.com
+  </div>
+</footer>
+
+<script src="assets/site.js?v=11"></script>
+<script>
+(function(){
+  var params=new URLSearchParams(location.search);
+  var course=params.get('c')||'';
+  var file=params.get('f')||'';
+  var title=params.get('t')||'';
+
+  var safe=/^[a-z0-9_-]+\.html$/i.test(file) && /^[a-z0-9-]+$/i.test(course);
+  var body=document.getElementById('n-body');
+  var back=document.getElementById('n-back');
+  var watch=document.getElementById('n-watch');
+  if(course) back.href='course.html?c='+encodeURIComponent(course);
+
+  if(!safe){
+    document.getElementById('n-missing').hidden=false;
+    return;
+  }
+
+  var src='assets/animations/'+course+'/'+file;
+  watch.href='animation.html?c='+encodeURIComponent(course)+'&f='+encodeURIComponent(file)+'&t='+encodeURIComponent(title);
+  document.getElementById('n-title').textContent=(title||'Notes');
+  if(title) document.title=title+' — Notes — Dr. Riman Mandal';
+
+  function unescapeJS(s){
+    return s.replace(/\\"/g,'"').replace(/\\'/g,"'").replace(/\\n/g,' ').replace(/\\t/g,' ').replace(/\\\\/g,'\\');
+  }
+
+  function parseBeats(html){
+    var m=html.match(/const BEATS\s*=\s*\[([\s\S]*?)\n\];/);
+    if(!m) return null;
+    var body=m[1];
+    var parts=body.split(/\n\{s:"/);
+    var beats=[];
+    parts.forEach(function(chunk,i){
+      if(i>0) chunk='{s:"'+chunk;
+      var sM=chunk.match(/^\{s:"([^"]*)"/) || chunk.match(/s:"([^"]*)"/);
+      var tM=chunk.match(/t:"([^"]*)"/);
+      var voM=chunk.match(/vo:"((?:[^"\\]|\\.)*)"/);
+      var visM=chunk.match(/vis:"((?:[^"\\]|\\.)*)"/);
+      if(sM && voM){
+        beats.push({
+          s: sM[1],
+          t: tM ? tM[1] : '',
+          vo: unescapeJS(voM[1]),
+          vis: visM ? unescapeJS(visM[1]) : ''
+        });
+      }
+    });
+    return beats;
+  }
+
+  function sectionLabel(code){
+    var map={HOOK:'Hook',PROMISE:'What this covers',CLOSE:'Close'};
+    if(map[code]) return map[code];
+    // "CORE 1", "CORE 2" etc — title-case as-is
+    return code.charAt(0)+code.slice(1).toLowerCase();
+  }
+
+  fetch(src).then(function(r){
+    if(!r.ok) throw new Error('fetch failed');
+    return r.text();
+  }).then(function(html){
+    var beats=parseBeats(html);
+    if(!beats || !beats.length) throw new Error('no beats found');
+
+    var lastSection=null;
+    beats.forEach(function(b){
+      if(b.s!==lastSection){
+        var h=document.createElement('p');
+        h.className='tsection';
+        h.textContent=sectionLabel(b.s);
+        body.appendChild(h);
+        lastSection=b.s;
+      }
+      var row=document.createElement('div');
+      row.className='tbeat';
+      var time=document.createElement('span');
+      time.className='ttime';
+      time.textContent=b.t;
+      row.appendChild(time);
+      var text=document.createElement('div');
+      text.className='ttext';
+      var p=document.createElement('p');
+      p.textContent=b.vo;
+      text.appendChild(p);
+      if(b.vis){
+        var vis=document.createElement('p');
+        vis.className='tvis';
+        vis.textContent=b.vis;
+        text.appendChild(vis);
+      }
+      row.appendChild(text);
+      body.appendChild(row);
+    });
+  }).catch(function(){
+    document.getElementById('n-missing').hidden=false;
+  });
+})();
+</script>
+</body>
+</html>
