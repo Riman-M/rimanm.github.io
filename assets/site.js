@@ -262,8 +262,8 @@ function courseItem(kind,it,courseId){
   var href=it.file||(inPage?('video.html?c='+encodeURIComponent(courseId)+'&v='+yt+'&t='+encodeURIComponent(it.title)):'')||it.url||'';
   var node=href?el('a','citem kind-'+kind):el('div','citem disabled kind-'+kind);
   if(href){node.setAttribute('href',href);
-    if(!it.file&&!inPage){node.setAttribute('target','_blank');node.setAttribute('rel','noopener');}
-    else{node.setAttribute('download','');}
+    if(it.file){node.setAttribute('download','');}
+    else if(!inPage){node.setAttribute('target','_blank');node.setAttribute('rel','noopener');}
   }
   node.appendChild(el('span','cicon',KIND_ICON[kind]||KIND_ICON.other));
   var mid2=el('span','ctext');
