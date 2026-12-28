@@ -1,0 +1,80 @@
+{
+  "playlist": "PLQ6EpyxVxZvs",
+  "videos": [
+    {
+      "id": "wUmzhK0PB74",
+      "title": "What is an Operating System? | Easy Restaurant Example | OS Lecture 1",
+      "published": "2026-12-25"
+    },
+    {
+      "id": "YsxPUG0aTH8",
+      "title": "Batch, Multiprogramming and Time Sharing | Types of Operating Systems | OS Lecture 2",
+      "published": "2026-12-26"
+    },
+    {
+      "id": "fUO9AkiTTzU",
+      "title": "Multiprocessor, Multiuser, Multithreaded and Real Time Systems | Types of OS | OS Lecture 3",
+      "published": "2026-12-26"
+    },
+    {
+      "id": "nCrO7GcocHo",
+      "title": "Network, Distributed and Clustered Operating Systems | Types of OS | OS Lecture 4",
+      "published": "2026-12-26"
+    },
+    {
+      "id": "xax8BHjlZIo",
+      "title": "User Mode, Kernel Mode and System Calls | Easy Restaurant Example | OS Lecture 5",
+      "published": "2026-12-26"
+    },
+    {
+      "id": "Bx4CIGwcD_o",
+      "title": "Interrupts and Booting | Interrupt vs Trap, BIOS, UEFI, Boot Loader | OS Lecture 6",
+      "published": "2026-12-27"
+    },
+    {
+      "id": "HjDFd65Gfls",
+      "title": "Operating System Services and Components | CLI, GUI and Shell | OS Lecture 7",
+      "published": "2026-12-27"
+    },
+    {
+      "id": "9pbWxYWBd_4",
+      "title": "Structure of Operating System | Monolithic vs Microkernel, Layered | OS Lecture 8",
+      "published": "2026-12-27"
+    },
+    {
+      "id": "zEg1unFgX0g",
+      "title": "Virtual Machine vs Container | Hypervisor Type 1 and Type 2, Docker | OS Lecture 9",
+      "published": "2026-12-27"
+    },
+    {
+      "id": "dJFWzgA9Eew",
+      "title": "Program vs Process | Process Address Space: Text, Data, Heap, Stack | OS Lecture 10",
+      "published": "2026-12-27"
+    },
+    {
+      "id": "CS-W5AsfZ1g",
+      "title": "Process States and Transition Diagram | Five State and Seven State Model | OS Lecture 11",
+      "published": "2026-12-27"
+    },
+    {
+      "id": "HcS82nUsw3c",
+      "title": "Process Control Block (PCB) and Context Switch | Steps with Example | OS Lecture 12",
+      "published": "2026-12-27"
+    },
+    {
+      "id": "xTU3MDupc7k",
+      "title": "Types of Schedulers in OS | Long Term, Short Term, Medium Term, Queues | OS Lecture 13",
+      "published": "2026-12-27"
+    },
+    {
+      "id": "n9jFH6HG3qM",
+      "title": "Process Creation and Termination | fork, exec, wait, Zombie and Orphan | OS Lecture 14",
+      "published": "2026-12-27"
+    },
+    {
+      "id": "qKy5GuBhYVs",
+      "title": "Inter-Process Communication (IPC) | Shared Memory vs Message Passing, Pipes | OS Lecture 15",
+      "published": "2026-12-28"
+    }
+  ]
+}
