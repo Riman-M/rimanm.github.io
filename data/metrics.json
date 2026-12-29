@@ -8,7 +8,7 @@
   "patentsGranted": 2,
   "maxCitationsSinglePaper": 79,
   "yearsExperience": 8.5,
-  "updated": "2026-09",
+  "updated": "2026-12",
   "primarySource": "scholar",
   "sources": {
     "scholar": {
@@ -30,8 +30,8 @@
       "label": "ORCiD",
       "citations": null,
       "hIndex": null,
-      "documents": 19,
-      "updated": "2026-09"
+      "documents": 20,
+      "updated": "2026-12"
     }
   }
 }
