@@ -10,14 +10,16 @@ Sources
 -------
   YOUTUBE_API_KEY set : YouTube Data API v3. Returns EVERY video, in playlist
                         order. Recommended.
-  no key              : the public playlist RSS feed. No signup, but YouTube
-                        only returns the newest 15. New videos are merged
-                        into what is already saved, so nothing is lost.
+  no key              : (1) the public playlist page, which lists up to 100
+                        videos in playlist order; if that fails, (2) the RSS
+                        feed, where YouTube only returns the newest 15. RSS
+                        results are merged into what is already saved.
 
 Fails safe: on any error the previous file is left untouched.
 """
 import json
 import os
+import re
 import pathlib
 import socket
 import sys
@@ -62,6 +64,39 @@ def via_api(pid):
             return out
 
 
+def _find_all(node, key, found):
+    if isinstance(node, dict):
+        if key in node:
+            found.append(node[key])
+        for v in node.values():
+            _find_all(v, key, found)
+    elif isinstance(node, list):
+        for v in node:
+            _find_all(v, key, found)
+
+
+def via_page(pid):
+    """Read the public playlist page (no key). Returns up to 100 videos in order."""
+    html = get("https://www.youtube.com/playlist?hl=en&list=" + urllib.parse.quote(pid)).decode("utf-8", "replace")
+    m = re.search(r"var ytInitialData\s*=\s*(\{.*?\});\s*</script>", html, re.S)
+    if not m:
+        raise RuntimeError("playlist page layout not recognised")
+    found = []
+    _find_all(json.loads(m.group(1)), "playlistVideoRenderer", found)
+    out, seen = [], set()
+    for r in found:
+        vid = r.get("videoId")
+        runs = (r.get("title") or {}).get("runs") or []
+        title = "".join(x.get("text", "") for x in runs).strip()
+        if not vid or vid in seen or not title:
+            continue
+        if title.strip("[]").strip().lower() in SKIP_TITLES:
+            continue
+        seen.add(vid)
+        out.append({"id": vid, "title": title, "published": ""})
+    return out
+
+
 def via_rss(pid, previous):
     xml = get("https://www.youtube.com/feeds/videos.xml?playlist_id=" + urllib.parse.quote(pid))
     ns = {"a": "http://www.w3.org/2005/Atom", "y": "http://www.youtube.com/xml/schemas/2015"}
@@ -96,7 +131,16 @@ def main():
             except Exception:
                 pass
         try:
-            videos = via_api(pid) if KEY else via_rss(pid, previous)
+            if KEY:
+                videos, how = via_api(pid), "api"
+            else:
+                videos, how = [], "page"
+                try:
+                    videos = via_page(pid)
+                except Exception as ex:
+                    print("[%s] page method failed (%s), trying RSS" % (course["id"], ex), file=sys.stderr)
+                if not videos:
+                    videos, how = via_rss(pid, previous), "rss"
         except Exception as ex:
             print("[%s] sync failed, keeping previous list: %s" % (course["id"], ex), file=sys.stderr)
             continue
