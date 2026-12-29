@@ -39,3 +39,8 @@ The playlist sync workflow picks up the new course by itself.
 ## Open items
 - Formspree id, Scholar/Scopus secrets not set. Confirm any Hindi/Bengali audio note wording.
 - Ask the university for written permission before earning from the videos.
+
+## CV sync (29 Dec 2026)
+- Site data matches the Dec 2026 CV: 8 y 10 m total, 7 y 5 m teaching, 256 citations, h 9, i10 8, max 78, 20 publications, 9 patents.
+- Added the 2026 Simulation Modelling Practice and Theory paper (DOI 10.1016/j.simpat.2026.103393).
+- Alexandria Engineering Journal paper still "Under review" on the site. The CV lists it as published but with another paper's volume, pages and DOI. Needs the real details.

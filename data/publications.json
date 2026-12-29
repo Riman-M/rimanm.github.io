@@ -1,14 +1,24 @@
 {
   "journals": [
     {
+      "title": "Broker-level scheduling in hybrid quantum edge–cloud systems: an empirical characterisation of capability-aware routing",
+      "authors": "R. Mandal, V. Katkar, R. K. Singh, R. Bhakhar",
+      "venue": "Simulation Modelling Practice and Theory",
+      "year": 2026,
+      "index": "SCIE · Q1",
+      "impact": "IF 4.6",
+      "doi": "10.1016/j.simpat.2026.103393",
+      "featured": true
+    },
+    {
       "title": "Enhancing biometric authentication privacy and security: a synergistic approach using cancelable biometrics and federated learning",
-      "authors": "V. D. Katkar, R. Mandal, U. Biswas, M. Lunagaria, G. G. Tejani",
-      "venue": "Alexandria Engineering Journal",
-      "year": 2025,
+      "authors": "V. D. Katkar, R. Mandal, U. Biswas, M. Lunagaria, G. G. Tejani, S. J. Mousavirad",
+      "venue": "Alexandria Engineering Journal, 135, 36–63",
+      "year": 2026,
       "index": "SCIE",
       "impact": "IF 6.8",
-      "doi": "https://doi.org/10.1016/j.aej.2025.12.017",
-      "featured": true
+      "doi": "10.1016/j.aej.2025.12.017",
+      "featured": false
     },
     {
       "title": "Design and development of a fog-assisted elephant corridor over a railway track",
@@ -18,7 +28,7 @@
       "index": "SCIE",
       "impact": "IF 3.9",
       "doi": "10.3390/su15075944",
-      "featured": false
+      "featured": true
     },
     {
       "title": "MECpVms: an SLA-aware energy-efficient virtual machine selection policy for green cloud computing",
@@ -39,7 +49,7 @@
       "index": "SCIE",
       "impact": "IF 6.0",
       "doi": "10.1016/j.comcom.2022.07.029",
-      "featured": false
+      "featured": true
     },
     {
       "title": "An approach toward design and development of an energy-aware VM selection policy with improved SLA violation in green cloud computing",
@@ -78,7 +88,7 @@
       "authors": "R. K. Singh, I. Siraj, A. Kumar, D. Singh, R. Mandal, P. Kumar",
       "venue": "2nd Int. Conf. on Multidisciplinary Research and Innovations in Engineering (ICMRIE)",
       "year": 2025,
-      "doi": "10.1109/MRIE66930.2025.11156639"
+      "doi": ""
     },
     {
       "title": "Currency detection application for visually impaired people using TensorFlow Lite",

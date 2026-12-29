@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=17">
+<link rel="stylesheet" href="assets/style.css?v=18">
 </head>
 <body>
 
@@ -54,7 +54,7 @@
   </div>
 </footer>
 
-<script src="assets/site.js?v=17"></script>
+<script src="assets/site.js?v=18"></script>
 <script>
 (function(){
   var params=new URLSearchParams(location.search);
@@ -82,7 +82,38 @@
     return s.replace(/\\"/g,'"').replace(/\\'/g,"'").replace(/\\n/g,' ').replace(/\\t/g,' ').replace(/\\\\/g,'\\');
   }
 
+  // Find the BEATS array in the animation file, whatever the line endings or indentation.
+  function extractArray(html){
+    var k=html.search(/(?:const|let|var)\s+BEATS\s*=/); if(k<0) return null;
+    var i=html.indexOf('[',k); if(i<0) return null;
+    var depth=0,q=null,esc=false;
+    for(var j=i;j<html.length;j++){
+      var ch=html.charAt(j);
+      if(q){ if(esc){esc=false;} else if(ch==='\\'){esc=true;} else if(ch===q){q=null;} continue; }
+      if(ch==='"'||ch==="'"||ch==='`'){q=ch;continue;}
+      if(ch==='/'&&html.charAt(j+1)==='/'){ j=html.indexOf('\n',j); if(j<0) return null; continue; }
+      if(ch==='/'&&html.charAt(j+1)==='*'){ j=html.indexOf('*/',j); if(j<0) return null; j++; continue; }
+      if(ch==='['){depth++;} else if(ch===']'){depth--; if(depth===0) return html.slice(i,j+1);}
+    }
+    return null;
+  }
+
   function parseBeats(html){
+    try{
+      var txt=extractArray(html);
+      if(txt){
+        var arr=(new Function('return '+txt))();
+        var out=[];
+        arr.forEach(function(b){
+          if(b && b.vo) out.push({s:String(b.s||'Content'),t:String(b.t||''),vo:String(b.vo).replace(/\s+/g,' '),vis:String(b.vis||'').replace(/\s+/g,' ')});
+        });
+        if(out.length) return out;
+      }
+    }catch(e){ if(window.console) console.warn('beats parse (eval) failed',e); }
+    return parseBeatsLegacy(html);
+  }
+
+  function parseBeatsLegacy(html){
     var m=html.match(/const BEATS\s*=\s*\[([\s\S]*?)\n\];/);
     if(!m) return null;
     var body=m[1];

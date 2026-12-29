@@ -456,6 +456,8 @@ function renderProfile(){
     var map={
       'link-scholar':p.links.scholar,
       'link-scholar2':p.links.scholar,
+      'link-scopus':p.links.scopus,
+      'link-wos':p.links.wos,
       'link-orcid':p.links.orcid,
       'link-rg':p.links.researchgate,
       'link-linkedin':p.links.linkedin,

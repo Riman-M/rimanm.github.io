@@ -6,7 +6,7 @@
   "email": "mandal.riman@gmail.com",
   "emailIeee": "mandal.riman@ieee.org",
   "scholarAuthorId": "RE-LPh0AAAAJ",
-  "scopusAuthorId": "",
+  "scopusAuthorId": "57195591285",
   "orcidId": "0000-0001-7409-8491",
   "formspreeId": "YOUR_FORM_ID",
   "links": {
@@ -14,7 +14,9 @@
     "orcid": "https://orcid.org/0000-0001-7409-8491",
     "researchgate": "https://www.researchgate.net/profile/Riman-Mandal",
     "linkedin": "https://www.linkedin.com/in/riman-mandal",
-    "scopus": ""
+    "scopus": "https://www.scopus.com/authid/detail.uri?authorId=57195591285",
+    "wos": "https://www.webofscience.com/wos/author/record/48208937"
   },
-  "cv": "Riman_Mandal_CV.pdf"
+  "cv": "Riman_Mandal_CV.pdf",
+  "wosResearcherId": "JAN-9341-2023"
 }

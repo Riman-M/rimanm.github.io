@@ -1,23 +1,23 @@
 {
-  "citations": 249,
+  "citations": 261,
   "hIndex": 9,
-  "i10Index": 8,
-  "publications": 19,
+  "i10Index": 9,
+  "publications": 20,
   "patentsTotal": 9,
   "patentsPublished": 7,
   "patentsGranted": 2,
-  "maxCitationsSinglePaper": 79,
-  "yearsExperience": 8.5,
-  "updated": "2026-09",
+  "maxCitationsSinglePaper": 78,
+  "yearsExperience": 8.8,
+  "updated": "2026-12",
   "primarySource": "scholar",
   "sources": {
     "scholar": {
       "label": "Google Scholar",
-      "citations": 249,
+      "citations": 261,
       "hIndex": 9,
-      "i10Index": 8,
+      "i10Index": 9,
       "documents": null,
-      "updated": "2026-07"
+      "updated": "2026-12"
     },
     "scopus": {
       "label": "Scopus",
@@ -30,8 +30,8 @@
       "label": "ORCiD",
       "citations": null,
       "hIndex": null,
-      "documents": 19,
-      "updated": "2026-09"
+      "documents": null,
+      "updated": null
     }
   }
 }
