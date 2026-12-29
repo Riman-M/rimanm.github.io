@@ -3,7 +3,7 @@
   "title": "Operating Systems",
   "institution": "Galgotias University",
   "level": "B.Tech CSE",
-  "term": "2025–26",
+  "term": "2026–27",
   "summary": "How an operating system shares one machine among many programs: processes and scheduling, memory, concurrency, and the file system. The course pairs each idea with the system calls that expose it.",
   "outcomes": [
     "Explain how the kernel schedules processes and switches between them",
@@ -15,7 +15,8 @@
     {
       "kind": "notes",
       "label": "Lecture notes",
-      "items": [
+      "items": [],
+      "_pending": [
         {
           "title": "Unit 1 — Introduction and system structure",
           "file": "assets/course-materials/operating-systems/unit1-introduction.pdf"
@@ -41,7 +42,8 @@
     {
       "kind": "assignments",
       "label": "Assignments",
-      "items": [
+      "items": [],
+      "_pending": [
         {
           "title": "Assignment 1 — Process scheduling simulation",
           "file": "assets/course-materials/operating-systems/assignment-1.pdf",
@@ -52,12 +54,14 @@
           "file": "assets/course-materials/operating-systems/assignment-2.pdf",
           "meta": "Due week 9"
         }
-      ]
+      ],
+      "public": false
     },
     {
       "kind": "pyq",
       "label": "Previous year questions",
-      "items": [
+      "items": [],
+      "_pending": [
         {
           "title": "End-semester paper",
           "file": "assets/course-materials/operating-systems/pyq-2024.pdf",
@@ -68,7 +72,8 @@
           "file": "assets/course-materials/operating-systems/pyq-2023.pdf",
           "meta": "2023"
         }
-      ]
+      ],
+      "public": false
     }
   ],
   "reading": [
@@ -78,6 +83,75 @@
   ],
   "playlist": {
     "id": "PLQ6EpyxVxZvs",
-    "title": "Operating System in Easy Language | English, Hindi, Bengali"
+    "title": "Operating System in Easy Language | English, Hindi, Bengali",
+    "channelUrl": "https://www.youtube.com/@csunboxedbyrm",
+    "audioNote": "Every lecture has English, Hindi and Bengali audio. Click the gear icon on the video and choose Audio track.",
+    "parts": [
+      {
+        "title": "Part 1: Introduction",
+        "from": 1,
+        "to": 9
+      },
+      {
+        "title": "Part 2: Processes and Threads",
+        "from": 10,
+        "to": 17
+      },
+      {
+        "title": "Part 3: CPU Scheduling",
+        "from": 18,
+        "to": 27
+      },
+      {
+        "title": "Part 4: Process Synchronization",
+        "from": 28,
+        "to": 38
+      },
+      {
+        "title": "Part 5: Deadlock",
+        "from": 39,
+        "to": 45
+      },
+      {
+        "title": "Part 6: Main Memory",
+        "from": 46,
+        "to": 54
+      },
+      {
+        "title": "Part 7: Virtual Memory",
+        "from": 55,
+        "to": 62
+      },
+      {
+        "title": "Part 8: I/O and Disk",
+        "from": 63,
+        "to": 69
+      },
+      {
+        "title": "Part 9: File System",
+        "from": 70,
+        "to": 75
+      },
+      {
+        "title": "Part 10: Protection and Security",
+        "from": 76,
+        "to": 77
+      },
+      {
+        "title": "Part 11: Advanced Topics",
+        "from": 78,
+        "to": 80
+      },
+      {
+        "title": "Revision videos",
+        "from": 81,
+        "to": 90
+      }
+    ]
+  },
+  "public": {
+    "title": "Operating Systems in Easy Language",
+    "meta": "CSUnboxed · English, Hindi and Bengali",
+    "summary": "Short video lessons on how an operating system works, explained with everyday examples such as a restaurant kitchen. Every lecture comes with English, Hindi and Bengali audio, and new lectures are added regularly."
   }
 }

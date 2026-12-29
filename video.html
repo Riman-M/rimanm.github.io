@@ -6,7 +6,7 @@
 <title>Video — Dr. Riman Mandal</title>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png">
-<link rel="stylesheet" href="assets/style.css?v=13">
+<link rel="stylesheet" href="assets/style.css?v=14">
 <style>
   html,body{margin:0;background:#0C141B;color:var(--ink,#E8EEF3)}
   .playerbar{display:flex;align-items:center;gap:1rem;height:48px;padding:0 var(--pad);
@@ -35,6 +35,13 @@
   .vitem img{flex:0 0 120px;width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:2px;background:#000}
   .vitem .vt{font-size:.78rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .vitem .vn{display:block;font-family:var(--mono);font-size:.66rem;color:var(--faint);margin-top:.25rem}
+  .vextra{margin-top:1.4rem;max-width:68ch}
+  .vextra h2{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:1.4rem 0 .5rem}
+  .vextra ul{margin:0;padding-left:1.1rem;line-height:1.6;color:var(--muted)}
+  .vextra li{margin:.3rem 0}
+  .vextra p{line-height:1.6;color:var(--muted);margin:.3rem 0}
+  .vextra details{margin-top:.6rem;border:1px solid var(--rule);border-radius:3px;padding:.6rem .9rem;background:var(--surface)}
+  .vextra summary{cursor:pointer;font-family:var(--mono);font-size:.74rem;color:var(--draw)}
   @media(max-width:900px){.vwrap{grid-template-columns:1fr}.vlist{position:static;max-height:none}}
 </style>
 </head>
@@ -56,8 +63,10 @@
       <a class="vbtn" id="v-prev" href="#" aria-disabled="true">← Previous</a>
       <a class="vbtn" id="v-next" href="#" aria-disabled="true">Next →</a>
       <a class="vbtn primary" id="p-yt" href="#" target="_blank" rel="noopener">Like and comment on YouTube ↗</a>
+      <a class="vbtn" id="v-sub" href="#" target="_blank" rel="noopener" hidden>Subscribe</a>
     </div>
     <p class="vnote" id="v-note"></p>
+    <section class="vextra" id="v-extra" hidden></section>
   </main>
   <aside class="vlist" id="v-list" hidden>
     <h2 id="v-listhead">Playlist</h2>
@@ -70,7 +79,7 @@
   var course=params.get('c')||'';
   var id=params.get('v')||'';
   var title=params.get('t')||'';
-  var auto=params.get('a')==='1';
+  var pub=params.get('p')==='csunboxed';
   var okId=/^[A-Za-z0-9_-]{11}$/.test(id);
   var okCourse=/^[a-z0-9-]+$/i.test(course);
   var $=function(x){return document.getElementById(x);};
@@ -80,76 +89,92 @@
     if(n>=1e3) return (n/1e3).toFixed(n>=1e4?0:1).replace(/\.0$/,'')+'K';
     return String(n);
   }
-  function link(v,i){
-    return 'video.html?c='+encodeURIComponent(course)+'&v='+v.id+'&t='+encodeURIComponent(v.title)+'&a=1';
+  function lectureNo(t,i){var m=String(t||'').match(/Lecture\s+(\d+)/i);return m?parseInt(m[1],10):i+1;}
+  function shortTitle(t,n){return n+'. '+String(t||'').split('|')[0].trim();}
+  function link(v){
+    return 'video.html?c='+encodeURIComponent(course)+'&v='+v.id+'&t='+encodeURIComponent(v.title)+(pub?'&p=csunboxed':'');
   }
+  function add(parent,tag,text){var e=document.createElement(tag);e.textContent=text;parent.appendChild(e);return e;}
 
-  if(okCourse) $('p-back').href='course.html?c='+encodeURIComponent(course);
+  if(okCourse) $('p-back').href=pub?'csunboxed/':('course.html?c='+encodeURIComponent(course));
   if(!okId){
     $('p-title').textContent='Video not found';
     $('p-yt').hidden=true; $('v-prev').hidden=true; $('v-next').hidden=true;
     return;
   }
 
-  var frame=$('p-frame');
-  frame.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0&modestbranding=1&enablejsapi=1'
-    +'&origin='+encodeURIComponent(location.origin)+(auto?'&autoplay=1':'');
+  // No autoplay: the viewer presses play, so the view counts as a normal view on YouTube.
+  $('p-frame').src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0&modestbranding=1';
   $('p-yt').href='https://www.youtube.com/watch?v='+id;
   $('p-title').textContent=title||'Video';
   $('v-title').textContent=title||'';
-  if(title) document.title=title+' \u2014 Dr. Riman Mandal';
+  if(title) document.title=title+(pub?' | CSUnboxed':' \u2014 Dr. Riman Mandal');
   $('v-note').textContent='Likes and comments live on YouTube. Use the button above to open this video there.';
 
-  var nextHref='';
-  // playlist: sidebar, previous / next, counts
-  if(okCourse){
-    fetch('data/playlists/'+course+'.json',{cache:'no-cache'}).then(function(r){
-      if(!r.ok) throw 0; return r.json();
-    }).then(function(pl){
-      var vids=(pl&&pl.videos)||[];
-      var idx=-1;
-      vids.forEach(function(v,i){ if(v.id===id) idx=i; });
-      if(idx<0) return;
-      var cur=vids[idx];
-      $('v-title').textContent=cur.title;
-      document.title=cur.title+' \u2014 Dr. Riman Mandal';
-      var st=[];
-      if(typeof cur.views==='number') st.push(fmt(cur.views)+' views');
-      if(typeof cur.likes==='number') st.push(fmt(cur.likes)+' likes');
-      if(typeof cur.comments==='number') st.push(fmt(cur.comments)+' comments');
-      if(cur.duration) st.push(cur.duration);
-      st.push('Lecture '+(idx+1)+' of '+vids.length);
-      $('v-stats').textContent=st.join('  \u00B7  ');
-      if(idx>0){var p=$('v-prev');p.href=link(vids[idx-1]);p.removeAttribute('aria-disabled');}
-      if(idx<vids.length-1){var n=$('v-next');nextHref=link(vids[idx+1]);n.href=nextHref;n.removeAttribute('aria-disabled');}
+  if(!okCourse) return;
 
-      var box=$('v-list'); box.hidden=false;
-      $('v-listhead').textContent='Playlist \u00B7 '+vids.length+' videos';
-      vids.forEach(function(v,i){
-        var a=document.createElement('a');
-        a.className='vitem'+(i===idx?' now':'');
-        a.href=link(v,i);
-        var im=document.createElement('img');
-        im.src='https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg'; im.alt=''; im.loading='lazy';
-        var d=document.createElement('span');
-        var t=document.createElement('span'); t.className='vt'; t.textContent=v.title;
-        var m=document.createElement('span'); m.className='vn'; m.textContent='Lecture '+(i+1)+(v.duration?' \u00B7 '+v.duration:'');
-        d.appendChild(t); d.appendChild(m);
-        a.appendChild(im); a.appendChild(d); box.appendChild(a);
-      });
-      var now=box.querySelector('.now'); if(now&&box.scrollTo) box.scrollTop=Math.max(0,now.offsetTop-80);
-    }).catch(function(){});
-  }
+  // channel link for the Subscribe button
+  fetch('data/courses/'+course+'.json').then(function(r){return r.ok?r.json():null;}).then(function(c){
+    var u=c&&c.playlist&&c.playlist.channelUrl;
+    if(u){var s=$('v-sub');s.href=u+(u.indexOf('?')<0?'?sub_confirmation=1':'');s.hidden=false;}
+  }).catch(function(){});
 
-  // go to the next lecture when this one ends (the page still works if this part fails)
-  try{
-    window.onYouTubeIframeAPIReady=function(){
-      new YT.Player('p-frame',{events:{onStateChange:function(e){
-        if(e.data===0 && nextHref) location.href=nextHref;
-      }}});
-    };
-    var s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s);
-  }catch(e){}
+  // playlist panel, previous / next, counts
+  fetch('data/playlists/'+course+'.json',{cache:'no-cache'}).then(function(r){
+    if(!r.ok) throw 0; return r.json();
+  }).then(function(pl){
+    var vids=((pl&&pl.videos)||[]).map(function(v,i){return {id:v.id,title:v.title,views:v.views,likes:v.likes,comments:v.comments,duration:v.duration,n:lectureNo(v.title,i),i:i};})
+      .sort(function(a,b){return a.n-b.n||a.i-b.i;});
+    var idx=-1;
+    vids.forEach(function(v,i){ if(v.id===id) idx=i; });
+    if(idx<0) return;
+    var cur=vids[idx];
+    $('v-title').textContent=cur.title;
+    document.title=cur.title+(pub?' | CSUnboxed':' \u2014 Dr. Riman Mandal');
+    var st=[];
+    if(typeof cur.views==='number') st.push(fmt(cur.views)+' views');
+    if(typeof cur.likes==='number') st.push(fmt(cur.likes)+' likes');
+    if(typeof cur.comments==='number') st.push(fmt(cur.comments)+' comments');
+    if(cur.duration) st.push(cur.duration);
+    $('v-stats').textContent=st.join('  \u00B7  ');
+    if(idx>0){var p=$('v-prev');p.href=link(vids[idx-1]);p.removeAttribute('aria-disabled');}
+    if(idx<vids.length-1){var n=$('v-next');n.href=link(vids[idx+1]);n.removeAttribute('aria-disabled');}
+
+    var box=$('v-list'); box.hidden=false;
+    $('v-listhead').textContent='Playlist \u00B7 '+vids.length+' videos';
+    vids.forEach(function(v,i){
+      var a=document.createElement('a');
+      a.className='vitem'+(i===idx?' now':'');
+      a.href=link(v);
+      var im=document.createElement('img');
+      im.src='https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg'; im.alt=''; im.loading='lazy';
+      var d=document.createElement('span');
+      add(d,'span',shortTitle(v.title,v.n)).className='vt';
+      if(v.duration) add(d,'span',v.duration).className='vn';
+      a.appendChild(im); a.appendChild(d); box.appendChild(a);
+    });
+    var now=box.querySelector('.now'); if(now&&box.scrollTo) box.scrollTop=Math.max(0,now.offsetTop-80);
+
+    // key points, practice question and PDF for this lecture (data/lectures/<course>.json)
+    return fetch('data/lectures/'+course+'.json').then(function(r){return r.ok?r.json():{};}).then(function(all){
+      var x=all[String(cur.n)]; if(!x) return;
+      var box2=$('v-extra'); var any=false;
+      if(x.notes&&x.notes.length){
+        add(box2,'h2','Key points'); var ul=document.createElement('ul');
+        x.notes.forEach(function(t){add(ul,'li',t);}); box2.appendChild(ul); any=true;
+      }
+      if(x.question){
+        add(box2,'h2','Practice question'); add(box2,'p',x.question);
+        if(x.answer){var d=document.createElement('details');add(d,'summary','Show answer');add(d,'p',x.answer);box2.appendChild(d);}
+        any=true;
+      }
+      if(x.pdf){
+        var a=document.createElement('a');a.className='vbtn primary';a.href=x.pdf;a.setAttribute('download','');a.textContent='Download PDF notes';
+        a.style.display='inline-block';a.style.marginTop='1rem';box2.appendChild(a);any=true;
+      }
+      box2.hidden=!any;
+    });
+  }).catch(function(){});
 })();
 </script>
 </body>

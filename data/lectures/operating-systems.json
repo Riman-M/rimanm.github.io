@@ -1,0 +1,179 @@
+{
+  "1": {
+    "notes": [
+      "The operating system sits between the user and the hardware. It is the interface and the resource manager.",
+      "Its main jobs: process, memory, file, device and security management.",
+      "Four layers from the bottom: hardware, operating system, application programs, users."
+    ],
+    "question": "Name any three resources that an operating system manages.",
+    "answer": "Any three of: CPU time, memory, files and storage, I/O devices."
+  },
+  "2": {
+    "notes": [
+      "Batch: similar jobs are grouped and run one after another, with no interaction while they run.",
+      "Multiprogramming: several jobs sit in memory. When one waits for I/O, the CPU runs another, so the CPU stays busy.",
+      "Time sharing: the CPU switches between jobs so fast, using a time quantum, that every user feels an interactive system."
+    ],
+    "question": "Why does multiprogramming increase CPU utilization?",
+    "answer": "When one job waits for I/O, the CPU runs another job instead of sitting idle."
+  },
+  "3": {
+    "notes": [
+      "Multiprocessor: more than one CPU in one system. Symmetric means all CPUs are equal. Asymmetric means one master CPU assigns work to the others.",
+      "Multiuser lets many users work at the same time. Multithreaded lets one program run several threads.",
+      "Real time: the result must arrive before a deadline. Hard: missing it is a failure. Soft: a late result is less useful. Firm: a late result is thrown away."
+    ],
+    "question": "Is the controller of a car airbag a hard or a soft real time system? Why?",
+    "answer": "Hard. If the airbag opens after its deadline, the system has failed."
+  },
+  "4": {
+    "notes": [
+      "Network OS: every computer has its own OS and shares files and printers over a network. Users know they are using separate machines.",
+      "Distributed OS: many computers look like one single system to the user.",
+      "Clustered system: a group of computers that work together for speed or for high availability.",
+      "Embedded and mobile OS: built for one fixed purpose or for phones, with limited power and memory."
+    ],
+    "question": "What is the main difference between a network OS and a distributed OS?",
+    "answer": "In a network OS the user knows about the separate machines. In a distributed OS the whole system appears as one computer."
+  },
+  "5": {
+    "notes": [
+      "Dual mode: user mode for programs, kernel mode for the OS. A mode bit tells the hardware which one is active.",
+      "Privileged instructions can run only in kernel mode.",
+      "A system call is how a user program asks the kernel for a service. It enters the kernel through a trap and returns when done.",
+      "Six types: process control, file management, device management, information maintenance, communication, protection."
+    ],
+    "question": "What happens if a user program tries to run a privileged instruction?",
+    "answer": "The hardware raises a trap and control goes to the OS, which normally stops the program."
+  },
+  "6": {
+    "notes": [
+      "An interrupt is a signal that asks the CPU to stop what it is doing and handle an event. The interrupt vector holds the address of each handler.",
+      "Hardware interrupts come from devices. A trap or software interrupt comes from a running program, for an error or a system call.",
+      "Booting: power on, power on self test, BIOS or UEFI, bootstrap loader, kernel loaded into memory."
+    ],
+    "question": "Give one difference between an interrupt and a trap.",
+    "answer": "An interrupt usually comes from hardware at any time. A trap is caused by the running program itself, for example by a system call or an error."
+  },
+  "7": {
+    "notes": [
+      "Services for the user: user interface, program execution, I/O operations, file system work, communication, error detection.",
+      "Services for the system itself: resource allocation, accounting, protection and security.",
+      "User interface types: command line, graphical (GUI) and touch. The shell is the command interpreter."
+    ],
+    "question": "Name two services the OS gives to users and two it gives to the system itself.",
+    "answer": "Users: for example program execution and file system manipulation. System: for example resource allocation and protection."
+  },
+  "8": {
+    "notes": [
+      "Simple structure: no clear layers. Monolithic: the whole OS is one big kernel program. It is fast but hard to maintain.",
+      "Layered: each layer uses only the layer below it. Easier to debug, but layers add overhead.",
+      "Microkernel: only the minimum stays in the kernel and other services run in user space. Safer, but message passing is slower.",
+      "Modular and hybrid kernels mix these ideas. Modern Linux, Windows and macOS are examples."
+    ],
+    "question": "Why is a microkernel usually more reliable than a monolithic kernel?",
+    "answer": "Most services run in user space, so a failure in one service does not crash the whole kernel."
+  },
+  "9": {
+    "notes": [
+      "A virtual machine gives each guest its own virtual hardware and its own full OS. A hypervisor creates and manages the VMs.",
+      "Type 1 hypervisor runs directly on the hardware. Type 2 runs as a program on a host OS.",
+      "A container packages an application with its libraries but shares the host kernel, so it is lighter and starts faster."
+    ],
+    "question": "Why does a container start faster than a virtual machine?",
+    "answer": "A container has no guest OS to boot. It shares the kernel of the host."
+  },
+  "10": {
+    "notes": [
+      "A program is a passive file on disk. A process is a program in execution.",
+      "One program can have many processes running at the same time.",
+      "Address space: text (code), data, BSS, heap and stack.",
+      "Stack holds function calls and local variables. Heap holds memory taken at run time, for example with malloc."
+    ],
+    "question": "Where are local variables stored, and where does memory from malloc come from?",
+    "answer": "Local variables live on the stack. Memory from malloc comes from the heap."
+  },
+  "11": {
+    "notes": [
+      "Five states: new, ready, running, waiting, terminated.",
+      "Transitions: admit, dispatch, time out (running to ready), I/O wait (running to waiting), I/O completion (waiting to ready), exit.",
+      "Suspended states appear when processes are swapped out of memory. This gives the seven-state model."
+    ],
+    "question": "Why can a waiting process not go straight to the running state?",
+    "answer": "After its I/O completes it must join the ready queue and wait for the scheduler to choose it."
+  },
+  "12": {
+    "notes": [
+      "The PCB stores a process's ID, state, program counter, CPU registers, scheduling information, memory information, open files and accounting data.",
+      "A context switch saves the state of the old process in its PCB and loads the state of the new process from its PCB.",
+      "The CPU does no useful work for any process during the switch, so it is overhead."
+    ],
+    "question": "Why is a context switch called pure overhead?",
+    "answer": "While the OS saves and loads process state, no process makes progress."
+  },
+  "13": {
+    "notes": [
+      "Long-term scheduler (job scheduler) decides which jobs enter memory. It controls the degree of multiprogramming.",
+      "Short-term scheduler (CPU scheduler) picks the next ready process. It runs very often, so it must be fast.",
+      "Medium-term scheduler swaps processes out and back in.",
+      "A good mix of CPU-bound and I/O-bound processes keeps both the CPU and the devices busy."
+    ],
+    "question": "Which scheduler runs most often, and why must it be fast?",
+    "answer": "The short-term scheduler. It runs every few milliseconds, so a slow one would waste CPU time."
+  },
+  "14": {
+    "notes": [
+      "fork creates a child copy of the parent. It returns 0 in the child and the child's ID in the parent.",
+      "exec replaces the program of the calling process with a new one. wait makes the parent wait for the child to end.",
+      "Zombie: the child has ended but the parent has not called wait. Orphan: the parent ended first, and init adopts the child."
+    ],
+    "question": "A program calls fork() three times in a row with no conditions. How many processes exist in the end, counting the original?",
+    "answer": "2 to the power 3, which is 8 processes."
+  },
+  "15": {
+    "notes": [
+      "Shared memory: processes share a region and read and write it directly. Fast, but they must synchronise themselves.",
+      "Message passing: processes use send and receive. Simpler and works across machines, but slower.",
+      "Other tools: ordinary pipes (parent and child, one direction), named pipes, sockets, RPC and signals."
+    ],
+    "question": "Which is usually faster, shared memory or message passing, and why?",
+    "answer": "Shared memory. After setup, data moves without a system call for every transfer."
+  },
+  "16": {
+    "notes": [
+      "A thread is the unit of CPU execution inside a process.",
+      "Threads of one process share code, data, heap and open files. Each thread has its own stack, registers and program counter.",
+      "Benefits: responsiveness, resource sharing, economy and scalability.",
+      "Models: many-to-one, one-to-one and many-to-many."
+    ],
+    "question": "Why is creating a thread cheaper than creating a process?",
+    "answer": "A thread shares the address space and resources of its process, so there is much less to set up."
+  },
+  "17": {
+    "notes": [
+      "Concurrency: many tasks make progress. Parallelism: tasks run at the very same time on different cores.",
+      "Amdahl's law: speedup is at most 1 / (S + (1 - S) / N), where S is the serial fraction and N the number of cores.",
+      "A thread pool creates threads once and reuses them, which avoids the cost of creating a thread for every request."
+    ],
+    "question": "A program is 25 percent serial. What is the maximum speedup with unlimited cores?",
+    "answer": "1 / 0.25 = 4 times."
+  },
+  "18": {
+    "notes": [
+      "A process alternates between CPU bursts and I/O bursts. The scheduler chooses the next process and the dispatcher gives it the CPU.",
+      "Turnaround time = completion time minus arrival time. Waiting time = turnaround time minus burst time.",
+      "Response time = time of first CPU use minus arrival time. A Gantt chart shows who ran when."
+    ],
+    "question": "A process arrives at time 2 with a burst of 5 and completes at time 12. Find its turnaround time and waiting time.",
+    "answer": "Turnaround = 12 - 2 = 10. Waiting = 10 - 5 = 5."
+  },
+  "19": {
+    "notes": [
+      "FCFS serves processes in the order they arrive. It is non-preemptive and simple, and no process starves.",
+      "Convoy effect: short processes wait behind one long process, so the average waiting time becomes large.",
+      "If the CPU is idle when nothing has arrived, count that idle time in the Gantt chart."
+    ],
+    "question": "Processes with bursts 24, 3 and 3 arrive together in that order. Find the average waiting time under FCFS.",
+    "answer": "Waiting times are 0, 24 and 27. Average = 51 / 3 = 17."
+  }
+}

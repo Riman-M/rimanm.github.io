@@ -22,10 +22,12 @@
 })();
 
 /* ---------- helpers ---------- */
+var PUBLIC_PAGE=!!window.PUBLIC_PAGE;  // true on /csunboxed/
 function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
 function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
 function getJSON(path){return fetch(path).then(function(r){if(!r.ok)throw new Error(path);return r.json();});}
 function doiEl(doi){
+  doi=String(doi||'').trim().replace(/^(https?:\/\/(dx\.)?doi\.org\/|doi:\s*)/i,'');
   if(!doi) return null;
   var a=el('a','doi','doi:'+esc(doi));
   a.href='https://doi.org/'+doi;a.target='_blank';a.rel='noopener';
@@ -225,7 +227,6 @@ function renderImpact(){
   }).catch(function(){});
 }
 
-/* ---------- course detail page ---------- */
 var KIND_ICON={videos:'▶',notes:'▤',slides:'▦',assignments:'✎',pyq:'⌛',labs:'⌨',animations:'◆',other:'▤'};
 
 function fmtCount(n){
@@ -240,6 +241,130 @@ function ytId(v){
   if(/^[A-Za-z0-9_-]{11}$/.test(v)) return v;
   var m=v.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/);
   return m?m[1]:'';
+}
+
+/* ---------- course detail page ---------- */
+function lectureNo(title,idx){var m=String(title||'').match(/Lecture\s+(\d+)/i);return m?parseInt(m[1],10):idx+1;}
+function shortTitle(title,n){return n+'. '+String(title||'').split('|')[0].trim();}
+
+function buildOutcomes(c){
+  if(!c.outcomes||!c.outcomes.length) return null;
+  var sec=el('section','band'), w=el('div','wrap');
+  w.appendChild(el('p','kicker','Learning outcomes'));
+  w.appendChild(el('h2',null,'By the end of this course you should be able to'));
+  var ul=el('ul','outcomes');
+  c.outcomes.forEach(function(o){ul.appendChild(el('li',null,esc(o)));});
+  w.appendChild(ul); sec.appendChild(w); return sec;
+}
+
+function videoIntro(w,c){
+  var pl=c.playlist||{};
+  if(pl.audioNote) w.appendChild(el('p','snote',esc(pl.audioNote)));
+  var row=el('div','actions vintro');
+  if(pl.channelUrl){
+    var a=el('a','btn','Subscribe on YouTube');
+    a.href=pl.channelUrl+(pl.channelUrl.indexOf('?')<0?'?sub_confirmation=1':'');
+    a.target='_blank'; a.rel='noopener'; row.appendChild(a);
+  }
+  if(pl.id){
+    var b=el('a','btn ghost','Open playlist on YouTube \u2197');
+    b.href='https://www.youtube.com/playlist?list='+encodeURIComponent(pl.id);
+    b.target='_blank'; b.rel='noopener'; row.appendChild(b);
+  }
+  if(row.childNodes.length) w.appendChild(row);
+}
+
+function renderParts(w,s,c){
+  var parts=c.playlist.parts.map(function(p){return {p:p,items:[]};});
+  var rest=[];
+  s.items.forEach(function(it){
+    for(var i=0;i<parts.length;i++){
+      var p=parts[i].p;
+      if(it.n>=p.from && (p.to==null||it.n<=p.to)){parts[i].items.push(it);return;}
+    }
+    rest.push(it);
+  });
+  if(rest.length) parts.push({p:{title:'More lectures'},items:rest});
+  var shown=parts.filter(function(g){return g.items.length;});
+  shown.forEach(function(g,gi){
+    var d=el('details','vpart');
+    if(gi===0||gi===shown.length-1) d.open=true;
+    d.appendChild(el('summary',null,'<span>'+esc(g.p.title)+'</span><span class="vcount">'+g.items.length+(g.items.length===1?' lecture':' lectures')+'</span>'));
+    var list=el('div','clist');
+    g.items.forEach(function(it){list.appendChild(courseItem('videos',it,c.id));});
+    d.appendChild(list); w.appendChild(d);
+  });
+}
+
+function buildSection(s,c){
+  var sec=el('section','band'), w=el('div','wrap');
+  w.appendChild(el('p','kicker',esc(s.label)+' \u00B7 '+s.items.length));
+  w.appendChild(el('h2',null,esc(s.label)));
+  if(s.note) w.appendChild(el('p','snote',esc(s.note)));
+  if(s.kind==='videos') videoIntro(w,c);
+  if(s.kind==='videos' && c.playlist && c.playlist.parts && c.playlist.parts.length){
+    renderParts(w,s,c);
+  } else {
+    var list=el('div','clist');
+    s.items.forEach(function(it){list.appendChild(courseItem(s.kind,it,c.id));});
+    w.appendChild(list);
+  }
+  sec.appendChild(w); return sec;
+}
+
+function renderCourse(){
+  var body=document.getElementById('c-body'); if(!body) return;
+  var id=window.COURSE_ID||new URLSearchParams(location.search).get('c')||'';
+  if(!/^[a-z0-9-]+$/.test(id)){ document.getElementById('c-missing').hidden=false; return; }
+
+  getJSON('data/courses/'+id+'.json').then(function(c){
+    // auto-synced YouTube playlist (data/playlists/<id>.json, kept fresh by a GitHub Action)
+    if(!c.playlist||!c.playlist.id) return c;
+    return getJSON('data/playlists/'+id+'.json').then(function(pl){
+      var vids=(pl&&pl.videos)||[];
+      if(!vids.length) return c;
+      var list=vids.map(function(v,i){return {v:v,n:lectureNo(v.title,i),i:i};})
+        .sort(function(a,b){return a.n-b.n||a.i-b.i;});
+      var items=list.map(function(x){
+        var bits=[];
+        if(x.v.duration) bits.push(x.v.duration);
+        if(typeof x.v.views==='number') bits.push(fmtCount(x.v.views)+' views');
+        return {title:shortTitle(x.v.title,x.n),full:x.v.title,n:x.n,youtube:x.v.id,meta:bits.join(' \u00B7 ')};
+      });
+      c.sections=(c.sections||[]).filter(function(s){return s.kind!=='videos';});
+      c.sections.unshift({kind:'videos',label:'Video lectures',items:items});
+      return c;
+    }).catch(function(){return c;});
+  }).then(function(c){
+    var pub=PUBLIC_PAGE?(c.public||{}):{};
+    var title=pub.title||c.title;
+    document.title=PUBLIC_PAGE?(title+' | CSUnboxed'):(title+' \u2014 Dr. Riman Mandal');
+    document.getElementById('c-title').textContent=title;
+    document.getElementById('c-meta').textContent=PUBLIC_PAGE?(pub.meta||''):[c.institution,c.level,c.term].filter(Boolean).join(' \u00B7 ');
+    document.getElementById('c-summary').textContent=pub.summary||c.summary||'';
+
+    var sections=(c.sections||[]).filter(function(s){
+      return s.items && s.items.length && !(PUBLIC_PAGE && s.public===false);
+    });
+    var has=document.getElementById('c-has');
+    sections.forEach(function(s){ has.appendChild(el('span','chip',esc(s.label))); });
+
+    // videos first, then outcomes, then everything else
+    sections.filter(function(s){return s.kind==='videos';}).forEach(function(s){body.appendChild(buildSection(s,c));});
+    var oc=buildOutcomes(c); if(oc) body.appendChild(oc);
+    sections.filter(function(s){return s.kind!=='videos';}).forEach(function(s){body.appendChild(buildSection(s,c));});
+
+    if(c.reading && c.reading.length){
+      var sec2=el('section','band'), w2=el('div','wrap');
+      w2.appendChild(el('p','kicker','Reading'));
+      w2.appendChild(el('h2',null,'Recommended texts'));
+      var ul2=el('ul','outcomes');
+      c.reading.forEach(function(r){ul2.appendChild(el('li',null,esc(r)));});
+      w2.appendChild(ul2); sec2.appendChild(w2); body.appendChild(sec2);
+    }
+  }).catch(function(){
+    document.getElementById('c-missing').hidden=false;
+  });
 }
 
 function courseItem(kind,it,courseId){
@@ -265,7 +390,7 @@ function courseItem(kind,it,courseId){
 
   var yt=ytId(it.youtube);
   var inPage=isVideo&&yt&&!it.file;
-  var href=it.file||(inPage?('video.html?c='+encodeURIComponent(courseId)+'&v='+yt+'&t='+encodeURIComponent(it.title)):'')||it.url||'';
+  var href=it.file||(inPage?('video.html?c='+encodeURIComponent(courseId)+'&v='+yt+'&t='+encodeURIComponent(it.full||it.title)+(PUBLIC_PAGE?'&p=csunboxed':'')):'')||it.url||'';
   var node=href?el('a','citem kind-'+kind):el('div','citem disabled kind-'+kind);
   if(href){node.setAttribute('href',href);
     if(it.file){node.setAttribute('download','');}
@@ -287,89 +412,12 @@ function courseItem(kind,it,courseId){
   return node;
 }
 
-function renderCourse(){
-  var body=document.getElementById('c-body'); if(!body) return;
-  var id=new URLSearchParams(location.search).get('c')||'';
-  if(!/^[a-z0-9-]+$/.test(id)){ document.getElementById('c-missing').hidden=false; return; }
-
-  getJSON('data/courses/'+id+'.json').then(function(c){
-    // auto-synced YouTube playlist (data/playlists/<id>.json, kept fresh by a GitHub Action)
-    if(!c.playlist||!c.playlist.id) return c;
-    return getJSON('data/playlists/'+id+'.json').then(function(pl){
-      var vids=(pl&&pl.videos)||[];
-      if(!vids.length) return c;
-      var items=vids.map(function(v,i){
-        var bits=['Lecture '+(i+1)];
-        if(v.duration) bits.push(v.duration);
-        if(typeof v.views==='number') bits.push(fmtCount(v.views)+' views');
-        return {title:v.title,youtube:v.id,meta:bits.join(' · ')};
-      });
-      c.sections=(c.sections||[]).filter(function(s){return s.kind!=='videos';});
-      c.sections.unshift({kind:'videos',label:'Video lectures',note:'',items:items,
-        playlistUrl:'https://www.youtube.com/playlist?list='+encodeURIComponent(c.playlist.id)});
-      return c;
-    }).catch(function(){return c;});
-  }).then(function(c){
-    document.title=c.title+' — Dr. Riman Mandal';
-    document.getElementById('c-title').textContent=c.title;
-    var bits=[c.institution,c.level,c.term].filter(Boolean).join(' · ');
-    document.getElementById('c-meta').textContent=bits;
-    document.getElementById('c-summary').textContent=c.summary||'';
-
-    // chips: what this course actually offers
-    var has=document.getElementById('c-has');
-    (c.sections||[]).forEach(function(s){
-      if(s.items && s.items.length) has.appendChild(el('span','chip',esc(s.label)));
-    });
-
-    // outcomes
-    if(c.outcomes && c.outcomes.length){
-      var sec=el('section','band');
-      var w=el('div','wrap');
-      w.appendChild(el('p','kicker','Learning outcomes'));
-      w.appendChild(el('h2',null,'By the end of this course you should be able to'));
-      var ul=el('ul','outcomes');
-      c.outcomes.forEach(function(o){ul.appendChild(el('li',null,esc(o)));});
-      w.appendChild(ul);
-      sec.appendChild(w); body.appendChild(sec);
-    }
-
-    // material sections — only those with items
-    (c.sections||[]).forEach(function(s){
-      if(!s.items || !s.items.length) return;
-      var sec=el('section','band');
-      var w=el('div','wrap');
-      w.appendChild(el('p','kicker',esc(s.label)+' · '+s.items.length));
-      w.appendChild(el('h2',null,esc(s.label)));
-      if(s.note) w.appendChild(el('p','snote',esc(s.note)));
-      if(s.playlistUrl){var pa=el('p','snote');var l=el('a',null,'Watch the full playlist on YouTube \u2197');l.href=s.playlistUrl;l.target='_blank';l.rel='noopener';pa.appendChild(l);w.appendChild(pa);}
-      var list=el('div','clist');
-      s.items.forEach(function(it){list.appendChild(courseItem(s.kind,it,c.id));});
-      w.appendChild(list);
-      sec.appendChild(w); body.appendChild(sec);
-    });
-
-    // reading list
-    if(c.reading && c.reading.length){
-      var sec2=el('section','band');
-      var w2=el('div','wrap');
-      w2.appendChild(el('p','kicker','Reading'));
-      w2.appendChild(el('h2',null,'Recommended texts'));
-      var ul2=el('ul','outcomes');
-      c.reading.forEach(function(r){ul2.appendChild(el('li',null,esc(r)));});
-      w2.appendChild(ul2);
-      sec2.appendChild(w2); body.appendChild(sec2);
-    }
-  }).catch(function(){
-    document.getElementById('c-missing').hidden=false;
-  });
-}
-
 /* ---------- profile links (contact + hero buttons) ---------- */
 function renderProfile(){
   getJSON('data/profile.json').then(function(p){
     var map={
       'link-scholar':p.links.scholar,
+      'link-scholar2':p.links.scholar,
       'link-orcid':p.links.orcid,
       'link-rg':p.links.researchgate,
       'link-linkedin':p.links.linkedin,

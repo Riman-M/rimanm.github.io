@@ -261,3 +261,23 @@ footer{border-top:1px solid var(--rule);padding:2rem 0 3rem;font-family:var(--mo
 .citem.withthumb .cthumb img{width:100%;height:100%;object-fit:cover;display:block}
 .citem.withthumb .cplay{position:absolute;inset:auto .5rem .5rem auto;font-size:.65rem;background:rgba(12,20,27,.8);color:#fff;border-radius:2px;padding:.15rem .4rem}
 @media(max-width:560px){.citem.withthumb{flex-wrap:wrap}.citem.withthumb .cthumb{flex:1 1 100%;width:100%}}
+
+/* phone nav: brand on its own row, links wrap instead of being cut off */
+@media(max-width:640px){
+  .navrow{flex-wrap:wrap;height:auto;gap:.1rem 1rem;padding:.55rem 0}
+  .navrow .brand{flex:0 0 100%;margin-bottom:.15rem}
+  .navlinks{margin-left:0;flex:1 1 100%;flex-wrap:wrap;overflow:visible;gap:.35rem 1rem}
+  .navrow a{font-size:.68rem;letter-spacing:.06em}
+}
+
+/* course video lectures: intro buttons and collapsible parts */
+.vintro{margin:.2rem 0 1.4rem}
+details.vpart{border:1px solid var(--rule);border-radius:3px;margin:0 0 .8rem;background:var(--surface)}
+details.vpart>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  padding:.85rem 1rem;font-family:var(--mono);font-size:.78rem;letter-spacing:.04em;color:var(--ink);list-style:none}
+details.vpart>summary::-webkit-details-marker{display:none}
+details.vpart>summary::before{content:'\25B8';margin-right:.6rem;color:var(--draw)}
+details.vpart[open]>summary::before{content:'\25BE'}
+details.vpart>summary>span:first-child{flex:1}
+details.vpart .vcount{color:var(--faint);font-size:.7rem}
+details.vpart>.clist{padding:0 .8rem .8rem}
