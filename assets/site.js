@@ -228,6 +228,12 @@ function renderImpact(){
 /* ---------- course detail page ---------- */
 var KIND_ICON={videos:'▶',notes:'▤',slides:'▦',assignments:'✎',pyq:'⌛',labs:'⌨',animations:'◆',other:'▤'};
 
+function fmtCount(n){
+  if(n>=1e6) return (n/1e6).toFixed(n>=1e7?0:1).replace(/\.0$/,'')+'M';
+  if(n>=1e3) return (n/1e3).toFixed(n>=1e4?0:1).replace(/\.0$/,'')+'K';
+  return String(n);
+}
+
 /* accepts an 11-character YouTube ID or any common YouTube link */
 function ytId(v){
   v=String(v||'').trim(); if(!v) return '';
@@ -265,7 +271,14 @@ function courseItem(kind,it,courseId){
     if(it.file){node.setAttribute('download','');}
     else if(!inPage){node.setAttribute('target','_blank');node.setAttribute('rel','noopener');}
   }
-  node.appendChild(el('span','cicon',KIND_ICON[kind]||KIND_ICON.other));
+  if(inPage){
+    node.className+=' withthumb';
+    var th=el('span','cthumb'); var im=document.createElement('img');
+    im.src='https://i.ytimg.com/vi/'+yt+'/mqdefault.jpg'; im.alt=''; im.loading='lazy'; im.width=160; im.height=90;
+    th.appendChild(im); th.appendChild(el('span','cplay','\u25B6')); node.appendChild(th);
+  } else {
+    node.appendChild(el('span','cicon',KIND_ICON[kind]||KIND_ICON.other));
+  }
   var mid2=el('span','ctext');
   mid2.appendChild(el('span','ctitle',esc(it.title)));
   if(it.meta) mid2.appendChild(el('span','cmeta',esc(it.meta)));
@@ -286,7 +299,10 @@ function renderCourse(){
       var vids=(pl&&pl.videos)||[];
       if(!vids.length) return c;
       var items=vids.map(function(v,i){
-        return {title:v.title,youtube:v.id,meta:'Lecture '+(i+1)+(v.published?' · '+v.published:'')};
+        var bits=['Lecture '+(i+1)];
+        if(v.duration) bits.push(v.duration);
+        if(typeof v.views==='number') bits.push(fmtCount(v.views)+' views');
+        return {title:v.title,youtube:v.id,meta:bits.join(' · ')};
       });
       c.sections=(c.sections||[]).filter(function(s){return s.kind!=='videos';});
       c.sections.unshift({kind:'videos',label:'Video lectures',note:'',items:items,

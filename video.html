@@ -6,32 +6,62 @@
 <title>Video — Dr. Riman Mandal</title>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png">
-<link rel="stylesheet" href="assets/style.css?v=12">
+<link rel="stylesheet" href="assets/style.css?v=13">
 <style>
-  html,body{height:100%;margin:0;background:#0C141B}
+  html,body{margin:0;background:#0C141B;color:var(--ink,#E8EEF3)}
   .playerbar{display:flex;align-items:center;gap:1rem;height:48px;padding:0 var(--pad);
-    background:var(--surface);border-bottom:1px solid var(--rule);position:relative;z-index:5}
-  .playerbar a.back{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-decoration:none;letter-spacing:.03em}
-  .playerbar a.back:hover{color:var(--active-ink)}
+    background:var(--surface);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5}
+  .playerbar a{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-decoration:none;letter-spacing:.03em}
+  .playerbar a:hover{color:var(--active-ink)}
   .playerbar .ptitle{font-family:var(--mono);font-size:.72rem;color:var(--faint);letter-spacing:.04em;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-  .playerbar button{font-family:var(--mono);font-size:.7rem;letter-spacing:.05em;background:transparent;
-    border:1px solid var(--rule);color:var(--muted);padding:.32rem .6rem;border-radius:2px;cursor:pointer}
-  .playerbar button:hover{border-color:var(--active);color:var(--active-ink)}
-  .playerstage{position:fixed;top:48px;left:0;right:0;bottom:0;background:#0C141B}
-  .playerstage iframe{width:100%;height:100%;border:0;display:block}
-  [data-theme="light"] .playerbar,body{color-scheme:light dark}
+  .vwrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:1.4rem;max-width:1400px;margin:0 auto;padding:1.2rem var(--pad) 3rem}
+  .vframe{position:relative;aspect-ratio:16/9;background:#000;border-radius:3px;overflow:hidden}
+  .vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .vtitle{font-family:var(--display);font-size:1.25rem;line-height:1.35;margin:1rem 0 .5rem}
+  .vstats{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-family:var(--mono);font-size:.74rem;color:var(--muted);letter-spacing:.03em}
+  .vactions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+  .vbtn{font-family:var(--mono);font-size:.74rem;letter-spacing:.04em;padding:.5rem .8rem;border:1px solid var(--rule);
+    border-radius:2px;color:var(--muted);text-decoration:none;background:transparent}
+  .vbtn:hover{border-color:var(--active);color:var(--active-ink)}
+  .vbtn.primary{border-color:var(--draw);color:var(--draw)}
+  .vbtn[aria-disabled="true"]{opacity:.35;pointer-events:none}
+  .vnote{font-size:.8rem;color:var(--faint);line-height:1.5;max-width:60ch}
+  .vlist{border:1px solid var(--rule);border-radius:3px;background:var(--surface);max-height:calc(100vh - 100px);overflow:auto;position:sticky;top:60px}
+  .vlist h2{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0;padding:.8rem 1rem;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--surface)}
+  .vitem{display:flex;gap:.7rem;padding:.6rem 1rem;text-decoration:none;color:var(--muted);border-bottom:1px solid var(--rule);align-items:flex-start}
+  .vitem:hover{background:rgba(255,255,255,.04)}
+  .vitem.now{background:rgba(233,169,74,.12);color:var(--ink,#E8EEF3)}
+  .vitem img{flex:0 0 120px;width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:2px;background:#000}
+  .vitem .vt{font-size:.78rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .vitem .vn{display:block;font-family:var(--mono);font-size:.66rem;color:var(--faint);margin-top:.25rem}
+  @media(max-width:900px){.vwrap{grid-template-columns:1fr}.vlist{position:static;max-height:none}}
 </style>
 </head>
 <body data-theme="dark">
 
 <div class="playerbar">
-  <a class="back" id="p-back" href="teaching.html">← Back to course</a>
+  <a id="p-back" href="teaching.html">← Back to course</a>
   <span class="ptitle" id="p-title"></span>
-  <a class="back" id="p-yt" href="#" target="_blank" rel="noopener">Open on YouTube ↗</a>
 </div>
-<div class="playerstage">
-  <iframe id="p-frame" title="Video" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+
+<div class="vwrap">
+  <main>
+    <div class="vframe">
+      <iframe id="p-frame" title="Video" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <h1 class="vtitle" id="v-title"></h1>
+    <div class="vstats" id="v-stats"></div>
+    <div class="vactions">
+      <a class="vbtn" id="v-prev" href="#" aria-disabled="true">← Previous</a>
+      <a class="vbtn" id="v-next" href="#" aria-disabled="true">Next →</a>
+      <a class="vbtn primary" id="p-yt" href="#" target="_blank" rel="noopener">Like and comment on YouTube ↗</a>
+    </div>
+    <p class="vnote" id="v-note"></p>
+  </main>
+  <aside class="vlist" id="v-list" hidden>
+    <h2 id="v-listhead">Playlist</h2>
+  </aside>
 </div>
 
 <script>
@@ -40,19 +70,86 @@
   var course=params.get('c')||'';
   var id=params.get('v')||'';
   var title=params.get('t')||'';
-  var ok=/^[A-Za-z0-9_-]{11}$/.test(id);
-  var frame=document.getElementById('p-frame');
-  var back=document.getElementById('p-back');
-  if(/^[a-z0-9-]+$/i.test(course)) back.href='course.html?c='+encodeURIComponent(course);
-  if(ok){
-    frame.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0&modestbranding=1';
-    document.getElementById('p-yt').href='https://www.youtube.com/watch?v='+id;
-    document.getElementById('p-title').textContent=title||'Video';
-    if(title) document.title=title+' \u2014 Dr. Riman Mandal';
-  } else {
-    document.getElementById('p-title').textContent='Video not found';
-    document.getElementById('p-yt').hidden=true;
+  var auto=params.get('a')==='1';
+  var okId=/^[A-Za-z0-9_-]{11}$/.test(id);
+  var okCourse=/^[a-z0-9-]+$/i.test(course);
+  var $=function(x){return document.getElementById(x);};
+
+  function fmt(n){
+    if(n>=1e6) return (n/1e6).toFixed(n>=1e7?0:1).replace(/\.0$/,'')+'M';
+    if(n>=1e3) return (n/1e3).toFixed(n>=1e4?0:1).replace(/\.0$/,'')+'K';
+    return String(n);
   }
+  function link(v,i){
+    return 'video.html?c='+encodeURIComponent(course)+'&v='+v.id+'&t='+encodeURIComponent(v.title)+'&a=1';
+  }
+
+  if(okCourse) $('p-back').href='course.html?c='+encodeURIComponent(course);
+  if(!okId){
+    $('p-title').textContent='Video not found';
+    $('p-yt').hidden=true; $('v-prev').hidden=true; $('v-next').hidden=true;
+    return;
+  }
+
+  var frame=$('p-frame');
+  frame.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0&modestbranding=1&enablejsapi=1'
+    +'&origin='+encodeURIComponent(location.origin)+(auto?'&autoplay=1':'');
+  $('p-yt').href='https://www.youtube.com/watch?v='+id;
+  $('p-title').textContent=title||'Video';
+  $('v-title').textContent=title||'';
+  if(title) document.title=title+' \u2014 Dr. Riman Mandal';
+  $('v-note').textContent='Likes and comments live on YouTube. Use the button above to open this video there.';
+
+  var nextHref='';
+  // playlist: sidebar, previous / next, counts
+  if(okCourse){
+    fetch('data/playlists/'+course+'.json',{cache:'no-cache'}).then(function(r){
+      if(!r.ok) throw 0; return r.json();
+    }).then(function(pl){
+      var vids=(pl&&pl.videos)||[];
+      var idx=-1;
+      vids.forEach(function(v,i){ if(v.id===id) idx=i; });
+      if(idx<0) return;
+      var cur=vids[idx];
+      $('v-title').textContent=cur.title;
+      document.title=cur.title+' \u2014 Dr. Riman Mandal';
+      var st=[];
+      if(typeof cur.views==='number') st.push(fmt(cur.views)+' views');
+      if(typeof cur.likes==='number') st.push(fmt(cur.likes)+' likes');
+      if(typeof cur.comments==='number') st.push(fmt(cur.comments)+' comments');
+      if(cur.duration) st.push(cur.duration);
+      st.push('Lecture '+(idx+1)+' of '+vids.length);
+      $('v-stats').textContent=st.join('  \u00B7  ');
+      if(idx>0){var p=$('v-prev');p.href=link(vids[idx-1]);p.removeAttribute('aria-disabled');}
+      if(idx<vids.length-1){var n=$('v-next');nextHref=link(vids[idx+1]);n.href=nextHref;n.removeAttribute('aria-disabled');}
+
+      var box=$('v-list'); box.hidden=false;
+      $('v-listhead').textContent='Playlist \u00B7 '+vids.length+' videos';
+      vids.forEach(function(v,i){
+        var a=document.createElement('a');
+        a.className='vitem'+(i===idx?' now':'');
+        a.href=link(v,i);
+        var im=document.createElement('img');
+        im.src='https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg'; im.alt=''; im.loading='lazy';
+        var d=document.createElement('span');
+        var t=document.createElement('span'); t.className='vt'; t.textContent=v.title;
+        var m=document.createElement('span'); m.className='vn'; m.textContent='Lecture '+(i+1)+(v.duration?' \u00B7 '+v.duration:'');
+        d.appendChild(t); d.appendChild(m);
+        a.appendChild(im); a.appendChild(d); box.appendChild(a);
+      });
+      var now=box.querySelector('.now'); if(now&&box.scrollTo) box.scrollTop=Math.max(0,now.offsetTop-80);
+    }).catch(function(){});
+  }
+
+  // go to the next lecture when this one ends (the page still works if this part fails)
+  try{
+    window.onYouTubeIframeAPIReady=function(){
+      new YT.Player('p-frame',{events:{onStateChange:function(e){
+        if(e.data===0 && nextHref) location.href=nextHref;
+      }}});
+    };
+    var s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+  }catch(e){}
 })();
 </script>
 </body>

@@ -167,7 +167,15 @@ section.band{padding:clamp(2.5rem,6vw,4rem) 0;border-top:1px solid var(--rule)}
 .matlist li.on{color:var(--active-ink);border-color:color-mix(in srgb,var(--active) 40%,var(--rule))}
 .matlist a{text-decoration:none;color:inherit}
 
-/* ---------- course pages ---------- */
+/* ---------- notes/transcript page ---------- */
+.transcript{max-width:62ch}
+.tsection{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--active-ink);margin:2.2rem 0 .9rem;padding-top:1.4rem;border-top:1px solid var(--rule)}
+.transcript>.tsection:first-child{margin-top:0;padding-top:0;border-top:0}
+.tbeat{display:flex;gap:1rem;margin-bottom:1.3rem}
+.ttime{font-family:var(--mono);font-size:.68rem;color:var(--faint);flex:none;width:3.2rem;padding-top:.2rem}
+.ttext p{margin:0 0 .4rem;font-size:1.02rem;line-height:1.65;color:var(--ink)}
+.tvis{font-family:var(--mono);font-size:.78rem;color:var(--muted);font-style:italic}
 .backlink{color:var(--active-ink);text-decoration:none}
 .backlink:hover{border-bottom:1px solid var(--active)}
 .chipbar{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.2rem}
@@ -191,8 +199,14 @@ section.band{padding:clamp(2.5rem,6vw,4rem) 0;border-top:1px solid var(--rule)}
   color:var(--muted);flex:none;border:1px solid var(--rule);padding:.22rem .5rem;border-radius:2px}
 .citem:hover .caction{color:var(--active-ink);border-color:color-mix(in srgb,var(--active) 45%,var(--rule))}
 .citem.kind-animations .cicon{color:var(--draw)}
-.citem.kind-animations .caction{color:var(--draw)}
-.citem.kind-animations:hover .caction{color:var(--draw);border-color:color-mix(in srgb,var(--draw) 45%,var(--rule))}
+.citem.dual{cursor:default}
+.citem.dual:hover{background:var(--surface)}
+.cactions{display:flex;gap:.4rem;flex:none}
+.caction.play,.caction.notes{text-decoration:none;transition:color .2s,border-color .2s}
+.caction.play{color:var(--draw)}
+.caction.play:hover{border-color:color-mix(in srgb,var(--draw) 45%,var(--rule));background:var(--surface-2)}
+.caction.notes{color:var(--active-ink)}
+.caction.notes:hover{border-color:color-mix(in srgb,var(--active) 45%,var(--rule));background:var(--surface-2)}
 
 .cinst{font-family:var(--mono);font-size:.66rem;letter-spacing:.05em;color:var(--faint);margin-top:.3rem}
 a.ccourse{text-decoration:none;color:inherit;transition:background .2s}
@@ -240,3 +254,10 @@ footer{border-top:1px solid var(--rule);padding:2rem 0 3rem;font-family:var(--mo
 
 :focus-visible{outline:2px solid var(--draw);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+
+/* video rows with YouTube thumbnails */
+.citem.withthumb{align-items:center;gap:1rem}
+.citem.withthumb .cthumb{position:relative;flex:0 0 160px;width:160px;aspect-ratio:16/9;border-radius:3px;overflow:hidden;background:var(--surface)}
+.citem.withthumb .cthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.citem.withthumb .cplay{position:absolute;inset:auto .5rem .5rem auto;font-size:.65rem;background:rgba(12,20,27,.8);color:#fff;border-radius:2px;padding:.15rem .4rem}
+@media(max-width:560px){.citem.withthumb{flex-wrap:wrap}.citem.withthumb .cthumb{flex:1 1 100%;width:100%}}
