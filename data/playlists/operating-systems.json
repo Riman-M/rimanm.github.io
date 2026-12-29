@@ -9,7 +9,7 @@
     {
       "id": "YsxPUG0aTH8",
       "title": "Batch, Multiprogramming and Time Sharing | Types of Operating Systems | OS Lecture 2",
-      "published": "2026-12-26"
+      "published": "2026-12-25"
     },
     {
       "id": "fUO9AkiTTzU",
@@ -74,6 +74,26 @@
     {
       "id": "qKy5GuBhYVs",
       "title": "Inter-Process Communication (IPC) | Shared Memory vs Message Passing, Pipes | OS Lecture 15",
+      "published": "2026-12-28"
+    },
+    {
+      "id": "QeorYnKRWg4",
+      "title": "Process vs Thread | Multithreading Models: Many to One, One to One | OS Lecture 16",
+      "published": "2026-12-28"
+    },
+    {
+      "id": "XXjG8l0oGEY",
+      "title": "Concurrency vs Parallelism | Amdahl’s Law, Thread Pool, Multicore | OS Lecture 17",
+      "published": "2026-12-28"
+    },
+    {
+      "id": "gUhVHHwquEI",
+      "title": "CPU Scheduling Basics | Gantt Chart, Turnaround and Waiting Time | OS Lecture 18",
+      "published": "2026-12-28"
+    },
+    {
+      "id": "VciepcTb1Rk",
+      "title": "FCFS Scheduling | Convoy Effect, Gantt Chart, Solved Examples | OS Lecture 19",
       "published": "2026-12-28"
     }
   ]
