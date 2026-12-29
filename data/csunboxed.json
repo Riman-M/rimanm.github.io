@@ -1,0 +1,45 @@
+{
+  "name": "CSUnboxed",
+  "tagline": "Computer science, explained with everyday examples",
+  "summary": "Short video lessons in English, Hindi and Bengali for B.Tech and BCA students. One subject at a time, in order, chapter by chapter.",
+  "channelUrl": "https://www.youtube.com/@csunboxedbyrm",
+  "subjects": [
+    {
+      "id": "operating-systems",
+      "title": "Operating Systems",
+      "blurb": "Operating Systems in Easy Language",
+      "status": "live",
+      "planned": 90
+    },
+    {
+      "id": "data-structures",
+      "title": "Data Structures",
+      "blurb": "Animated lessons",
+      "status": "live",
+      "has": [
+        "Animations",
+        "Notes"
+      ]
+    },
+    {
+      "id": "dcn",
+      "title": "Data Communication and Networks",
+      "status": "soon"
+    },
+    {
+      "id": "compiler-design",
+      "title": "Compiler Design",
+      "status": "soon"
+    },
+    {
+      "id": "c-programming",
+      "title": "C Programming",
+      "status": "soon"
+    },
+    {
+      "id": "cpp-programming",
+      "title": "C++ Programming",
+      "status": "soon"
+    }
+  ]
+}

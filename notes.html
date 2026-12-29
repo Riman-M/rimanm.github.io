@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=14">
+<link rel="stylesheet" href="assets/style.css?v=17">
 </head>
 <body>
 
@@ -22,6 +22,7 @@
       <a href="index.html#research">Research</a>
       <a href="publications.html">Publications</a>
       <a href="teaching.html">Teaching</a>
+      <a href="csunboxed/">CSUnboxed</a>
       <a href="index.html#contact">Contact</a>
       <button class="themetoggle" onclick="toggleTheme()" aria-label="Toggle dark mode">Dark</button>
     </div>
@@ -53,7 +54,7 @@
   </div>
 </footer>
 
-<script src="assets/site.js?v=14"></script>
+<script src="assets/site.js?v=17"></script>
 <script>
 (function(){
   var params=new URLSearchParams(location.search);
@@ -65,7 +66,7 @@
   var body=document.getElementById('n-body');
   var back=document.getElementById('n-back');
   var watch=document.getElementById('n-watch');
-  if(course) back.href='course.html?c='+encodeURIComponent(course);
+  if(course) back.href=(new URLSearchParams(location.search).get('p')==='csunboxed'?'csunboxed/course.html?c=':'course.html?c=')+encodeURIComponent(course);
 
   if(!safe){
     document.getElementById('n-missing').hidden=false;

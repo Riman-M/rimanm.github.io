@@ -1,9 +1,6 @@
 {
   "id": "data-structures",
   "title": "Data Structures",
-  "institution": "Galgotias University",
-  "level": "B.Tech CSE",
-  "term": "2025–26",
   "summary": "Arrays, linked lists, stacks, queues, trees, heaps, and graphs — chosen and analysed by the operations a problem actually needs.",
   "outcomes": [
     "Develop programs for functions like traversal, searching, and sorting over Arrays and Linked Lists using iterative and recursive techniques.",
@@ -36,7 +33,7 @@
           "title": "Big-O, Omega, Theta: asymptotic notation",
           "file": "video-04-asymptotic-notation.html",
           "meta": "Unit 1 · ~10:00"
-        }, 
+        },
         {
           "title": "Arrays: how they actually sit in memory",
           "file": "video-05-arrays-in-memory.html",
@@ -58,52 +55,33 @@
           "meta": "Unit 2 · ~10:00"
         },
         {
-        "title": "Matrix Arithmetic: Why Multiplication Costs So Much",
-        "file": "video-09-matrix-arithmetic.html",
-        "meta": "Unit 2 · ~9:30"
+          "title": "Matrix Arithmetic: Why Multiplication Costs So Much",
+          "file": "video-09-matrix-arithmetic.html",
+          "meta": "Unit 2 · ~9:30"
         },
         {
-            "title": "How Recursion Actually Works",
-            "file": "video-10-recursion-call-stack.html",
-            "meta": "Unit 3 · ~10:00"
+          "title": "How Recursion Actually Works",
+          "file": "video-10-recursion-call-stack.html",
+          "meta": "Unit 3 · ~10:00"
         },
         {
-            "title": "Tail, Head, and Nested Recursion",
-            "file": "video-11-types-of-recursion.html",
-            "meta": "Unit 3 · ~9:30"
+          "title": "Tail, Head, and Nested Recursion",
+          "file": "video-11-types-of-recursion.html",
+          "meta": "Unit 3 · ~9:30"
         },
         {
-            "title": "Fibonacci and Towers of Hanoi",
-            "file": "video-12-fibonacci-hanoi.html",
-            "meta": "Unit 3 · ~10:30"
-        },
-        {
-        "title": "Recursion vs Iteration: When to Use Which",
-        "file": "video-13-recursion-vs-iteration.html",
-        "meta": "Unit 3 · ~9:15"
-      },
-      {
-        "title": "Linear Search and Binary Search",
-        "file": "video-14-searching.html",
-        "meta": "Unit 4 · ~10:00"
-      },
-      {
-        "title": "Bubble Sort",
-        "file": "video-15-bubble-sort.html",
-        "meta": "Unit 4 · ~10:15"
-      },
-      {
-        "title": "Selection Sort",
-        "file": "video-16-selection-sort.html",
-        "meta": "Unit 4 · ~9:00"
-      }
+          "title": "Fibonacci and Towers of Hanoi",
+          "file": "video-12-fibonacci-hanoi.html",
+          "meta": "Unit 3 · ~10:30"
+        }
       ]
     },
     {
       "kind": "slides",
       "label": "GSCALE Lecture slides (GU)",
       "note": "Shared for students in this course. Some decks are co-authored; not all material here originates with the instructor.",
-      "items": [
+      "items": [],
+      "_pending": [
         {
           "title": "Lecture 01",
           "file": "assets/course-materials/data-structures/slides/lec-01.pptx"

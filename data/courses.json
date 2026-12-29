@@ -50,30 +50,18 @@
       "id": "operating-systems",
       "course": "Operating Systems",
       "status": "live",
-      "institution": "Galgotias University",
-      "has": [
-        "Videos"
-      ]
-    },
-    {
-      "id": "machine-learning",
-      "course": "Machine Learning",
-      "status": "live",
-      "institution": "Galgotias University",
       "has": [
         "Videos",
-        "Slides",
-        "Labs"
+        "Key points",
+        "Practice questions"
       ]
     },
     {
       "id": "data-structures",
       "course": "Data Structures",
       "status": "live",
-      "institution": "Galgotias University",
       "has": [
         "Animations",
-        "Slides",
         "Notes"
       ]
     }

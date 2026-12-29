@@ -1,9 +1,6 @@
 {
   "id": "operating-systems",
   "title": "Operating Systems",
-  "institution": "Galgotias University",
-  "level": "B.Tech CSE",
-  "term": "2026–27",
   "summary": "How an operating system shares one machine among many programs: processes and scheduling, memory, concurrency, and the file system. The course pairs each idea with the system calls that expose it.",
   "outcomes": [
     "Explain how the kernel schedules processes and switches between them",

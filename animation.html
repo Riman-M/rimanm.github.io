@@ -6,7 +6,7 @@
 <title>Animation — Dr. Riman Mandal</title>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png">
-<link rel="stylesheet" href="assets/style.css?v=14">
+<link rel="stylesheet" href="assets/style.css?v=17">
 <style>
   html,body{height:100%;margin:0;background:#0C141B}
   .playerbar{display:flex;align-items:center;gap:1rem;height:48px;padding:0 var(--pad);
@@ -45,7 +45,7 @@
   var safe=/^[a-z0-9_-]+\.html$/i.test(file) && /^[a-z0-9-]+$/i.test(course);
   var frame=document.getElementById('p-frame');
   var back=document.getElementById('p-back');
-  if(course) back.href='course.html?c='+encodeURIComponent(course);
+  if(course) back.href=(params.get('p')==='csunboxed'?'csunboxed/course.html?c=':'course.html?c=')+encodeURIComponent(course);
 
   if(safe){
     frame.src='assets/animations/'+course+'/'+file;

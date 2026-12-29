@@ -262,12 +262,17 @@ footer{border-top:1px solid var(--rule);padding:2rem 0 3rem;font-family:var(--mo
 .citem.withthumb .cplay{position:absolute;inset:auto .5rem .5rem auto;font-size:.65rem;background:rgba(12,20,27,.8);color:#fff;border-radius:2px;padding:.15rem .4rem}
 @media(max-width:560px){.citem.withthumb{flex-wrap:wrap}.citem.withthumb .cthumb{flex:1 1 100%;width:100%}}
 
-/* phone nav: brand on its own row, links wrap instead of being cut off */
+/* phone nav: one row (name, theme, Menu); links open as a list */
+.menubtn{display:none}
 @media(max-width:640px){
-  .navrow{flex-wrap:wrap;height:auto;gap:.1rem 1rem;padding:.55rem 0}
-  .navrow .brand{flex:0 0 100%;margin-bottom:.15rem}
-  .navlinks{margin-left:0;flex:1 1 100%;flex-wrap:wrap;overflow:visible;gap:.35rem 1rem}
-  .navrow a{font-size:.68rem;letter-spacing:.06em}
+  .navrow{flex-wrap:wrap;height:auto;min-height:54px;gap:0 .6rem}
+  .navrow .brand{margin-right:auto;padding:.9rem 0}
+  .navrow .themetoggle{margin:0}
+  .menubtn{display:inline-block;background:transparent;border:1px solid var(--rule);border-radius:2px;color:var(--ink);
+    font-family:var(--mono);font-size:.7rem;padding:.35rem .6rem;letter-spacing:.06em;cursor:pointer;flex:none}
+  .navlinks{display:none;flex:1 1 100%;order:5;flex-direction:column;align-items:stretch;gap:0;margin:0;overflow:visible;padding:0 0 .5rem}
+  .navrow.open .navlinks{display:flex}
+  .navlinks a{font-size:.78rem;padding:.8rem 0;border-bottom:1px solid var(--rule)}
 }
 
 /* course video lectures: intro buttons and collapsible parts */

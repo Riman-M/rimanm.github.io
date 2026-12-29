@@ -176,7 +176,7 @@ function renderTeachingFull(){
       d.studentsCorner.forEach(function(c){
         var live=(c.status==='live');
         var e=live?el('a','ccourse'):el('div','ccourse');
-        if(live) e.setAttribute('href','course.html?c='+encodeURIComponent(c.id));
+        if(live) e.setAttribute('href','csunboxed/course.html?c='+encodeURIComponent(c.id));
         var top=el('div','top');
         top.appendChild(el('h3',null,esc(c.course)));
         top.appendChild(el('span','status '+(live?'live':'soon'),live?'Open':'Coming soon'));
@@ -372,8 +372,9 @@ function courseItem(kind,it,courseId){
   var isAnim=(kind==='animations');
 
   if(isAnim && it.file){
-    var playHref='animation.html?c='+encodeURIComponent(courseId)+'&f='+encodeURIComponent(it.file)+'&t='+encodeURIComponent(it.title);
-    var notesHref='notes.html?c='+encodeURIComponent(courseId)+'&f='+encodeURIComponent(it.file)+'&t='+encodeURIComponent(it.title);
+    var pq=PUBLIC_PAGE?'&p=csunboxed':'';
+    var playHref='animation.html?c='+encodeURIComponent(courseId)+'&f='+encodeURIComponent(it.file)+'&t='+encodeURIComponent(it.title)+pq;
+    var notesHref='notes.html?c='+encodeURIComponent(courseId)+'&f='+encodeURIComponent(it.file)+'&t='+encodeURIComponent(it.title)+pq;
     var row=el('div','citem kind-animations dual');
     row.appendChild(el('span','cicon',KIND_ICON.animations));
     var mid=el('span','ctext');
@@ -410,6 +411,43 @@ function courseItem(kind,it,courseId){
   node.appendChild(mid2);
   node.appendChild(el('span','caction',href?(isVideo?'Watch':'Download'):'Soon'));
   return node;
+}
+
+/* ---------- CSUnboxed channel page ---------- */
+function renderChannel(){
+  var host=document.getElementById('cs-subjects'); if(!host) return;
+  getJSON('data/csunboxed.json').then(function(d){
+    document.getElementById('cs-name').textContent=d.name||'CSUnboxed';
+    document.getElementById('cs-tag').textContent=d.tagline||'';
+    document.getElementById('cs-summary').textContent=d.summary||'';
+    if(d.channelUrl){
+      var act=document.getElementById('cs-actions');
+      var a=el('a','btn','Subscribe on YouTube');
+      a.href=d.channelUrl+'?sub_confirmation=1'; a.target='_blank'; a.rel='noopener'; act.appendChild(a);
+      var b=el('a','btn ghost','Visit the channel \u2197');
+      b.href=d.channelUrl; b.target='_blank'; b.rel='noopener'; act.appendChild(b);
+    }
+    d.subjects.forEach(function(s){
+      var live=(s.status==='live');
+      var e=live?el('a','ccourse'):el('div','ccourse');
+      if(live) e.setAttribute('href','csunboxed/course.html?c='+encodeURIComponent(s.id));
+      var top=el('div','top');
+      top.appendChild(el('h3',null,esc(s.title)));
+      top.appendChild(el('span','status '+(live?'live':'soon'),live?'Open':'Coming soon'));
+      e.appendChild(top);
+      if(s.blurb) e.appendChild(el('div','cinst',esc(s.blurb)));
+      var ul=el('ul','matlist'); e.appendChild(ul);
+      if(live){
+        (s.has||['English, Hindi and Bengali audio']).forEach(function(h){ul.appendChild(el('li','on',esc(h)));});
+        getJSON('data/playlists/'+s.id+'.json').then(function(pl){
+          var vids=(pl&&pl.videos)||[];
+          if(!vids.length) return;
+          ul.appendChild(el('li','on',vids.length+' lectures online'+(s.planned?' \u00B7 '+s.planned+' planned':'')));
+        }).catch(function(){});
+      }
+      host.appendChild(e);
+    });
+  }).catch(function(){});
 }
 
 /* ---------- profile links (contact + hero buttons) ---------- */
@@ -457,8 +495,26 @@ function wireContactForm(formId){
   });
 }
 
+/* ---------- phone menu ---------- */
+function initNav(){
+  var row=document.querySelector('.navrow'); if(!row) return;
+  var links=row.querySelector('.navlinks'); if(!links||row.querySelector('.menubtn')) return;
+  var tg=links.querySelector('.themetoggle'); if(tg) row.appendChild(tg);   // keep the theme button outside the menu
+  var btn=document.createElement('button');
+  btn.type='button'; btn.className='menubtn'; btn.textContent='Menu';
+  btn.setAttribute('aria-label','Menu'); btn.setAttribute('aria-expanded','false');
+  row.appendChild(btn);
+  btn.addEventListener('click',function(){
+    var open=row.classList.toggle('open');
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    btn.textContent=open?'Close':'Menu';
+  });
+  links.addEventListener('click',function(e){ if(e.target.tagName==='A'){row.classList.remove('open');btn.textContent='Menu';} });
+}
+
 /* ---------- boot ---------- */
 document.addEventListener('DOMContentLoaded',function(){
+  initNav();
   renderProfile();
   renderMetrics();
   renderImpact();
@@ -468,6 +524,7 @@ document.addEventListener('DOMContentLoaded',function(){
   renderPatents();
   renderTeachingFull();
   renderCourse();
+  renderChannel();
   var btn=document.querySelector('.themetoggle');
   if(btn) btn.textContent=document.documentElement.getAttribute('data-theme')==='dark'?'Light':'Dark';
 });
