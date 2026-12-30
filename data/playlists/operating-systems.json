@@ -5,7 +5,7 @@
       "id": "wUmzhK0PB74",
       "title": "What is an Operating System? | Easy Restaurant Example | OS Lecture 1",
       "published": "2026-12-25",
-      "views": 121,
+      "views": 124,
       "likes": 10,
       "comments": 1,
       "duration": "4:12"
@@ -14,7 +14,7 @@
       "id": "YsxPUG0aTH8",
       "title": "Batch, Multiprogramming and Time Sharing | Types of Operating Systems | OS Lecture 2",
       "published": "2026-12-25",
-      "views": 21,
+      "views": 24,
       "likes": 3,
       "comments": 1,
       "duration": "5:37"
@@ -23,7 +23,7 @@
       "id": "fUO9AkiTTzU",
       "title": "Multiprocessor, Multiuser, Multithreaded and Real Time Systems | Types of OS | OS Lecture 3",
       "published": "2026-12-26",
-      "views": 23,
+      "views": 24,
       "likes": 0,
       "comments": 1,
       "duration": "6:59"
@@ -32,7 +32,7 @@
       "id": "nCrO7GcocHo",
       "title": "Network, Distributed and Clustered Operating Systems | Types of OS | OS Lecture 4",
       "published": "2026-12-26",
-      "views": 24,
+      "views": 25,
       "likes": 0,
       "comments": 1,
       "duration": "5:59"
@@ -50,7 +50,7 @@
       "id": "Bx4CIGwcD_o",
       "title": "Interrupts and Booting | Interrupt vs Trap, BIOS, UEFI, Boot Loader | OS Lecture 6",
       "published": "2026-12-27",
-      "views": 19,
+      "views": 20,
       "likes": 1,
       "comments": 1,
       "duration": "7:07"
@@ -59,7 +59,7 @@
       "id": "HjDFd65Gfls",
       "title": "Operating System Services and Components | CLI, GUI and Shell | OS Lecture 7",
       "published": "2026-12-27",
-      "views": 23,
+      "views": 27,
       "likes": 1,
       "comments": 1,
       "duration": "7:02"
@@ -104,7 +104,7 @@
       "id": "HcS82nUsw3c",
       "title": "Process Control Block (PCB) and Context Switch | Steps with Example | OS Lecture 12",
       "published": "2026-12-27",
-      "views": 25,
+      "views": 27,
       "likes": 1,
       "comments": 1,
       "duration": "7:56"
@@ -113,7 +113,7 @@
       "id": "xTU3MDupc7k",
       "title": "Types of Schedulers in OS | Long Term, Short Term, Medium Term, Queues | OS Lecture 13",
       "published": "2026-12-27",
-      "views": 16,
+      "views": 17,
       "likes": 1,
       "comments": 1,
       "duration": "7:34"
@@ -122,7 +122,7 @@
       "id": "n9jFH6HG3qM",
       "title": "Process Creation and Termination | fork, exec, wait, Zombie and Orphan | OS Lecture 14",
       "published": "2026-12-27",
-      "views": 75,
+      "views": 76,
       "likes": 5,
       "comments": 1,
       "duration": "7:59"
@@ -149,7 +149,7 @@
       "id": "XXjG8l0oGEY",
       "title": "Concurrency vs Parallelism | Amdahl’s Law, Thread Pool, Multicore | OS Lecture 17",
       "published": "2026-12-28",
-      "views": 18,
+      "views": 21,
       "likes": 2,
       "comments": 1,
       "duration": "8:09"
@@ -158,7 +158,7 @@
       "id": "gUhVHHwquEI",
       "title": "CPU Scheduling Basics | Gantt Chart, Turnaround and Waiting Time | OS Lecture 18",
       "published": "2026-12-28",
-      "views": 19,
+      "views": 24,
       "likes": 2,
       "comments": 1,
       "duration": "7:48"
@@ -167,7 +167,7 @@
       "id": "VciepcTb1Rk",
       "title": "FCFS Scheduling | Convoy Effect, Gantt Chart, Solved Examples | OS Lecture 19",
       "published": "2026-12-28",
-      "views": 14,
+      "views": 15,
       "likes": 2,
       "comments": 1,
       "duration": "7:58"
@@ -176,7 +176,7 @@
       "id": "qPJ4WHnbUxA",
       "title": "SJF Scheduling | Shortest Job First, Solved Examples, Exponential Averaging | OS Lecture 20",
       "published": "2026-12-29",
-      "views": 21,
+      "views": 27,
       "likes": 2,
       "comments": 1,
       "duration": "8:21"
@@ -185,16 +185,16 @@
       "id": "Ddn9JL_5FsQ",
       "title": "SRTF Scheduling | Shortest Remaining Time First, Preemptive SJF, Solved Examples | OS Lecture 21",
       "published": "2026-12-29",
-      "views": 14,
-      "likes": 2,
-      "comments": 1,
+      "views": 18,
+      "likes": 3,
+      "comments": 2,
       "duration": "8:15"
     },
     {
       "id": "ROCR7ERjcr8",
       "title": "LJF, LRTF and HRRN Scheduling | Response Ratio, 3 Solved Examples | OS Lecture 22",
       "published": "2026-12-29",
-      "views": 5,
+      "views": 8,
       "likes": 2,
       "comments": 1,
       "duration": "8:44"
