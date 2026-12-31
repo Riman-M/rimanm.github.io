@@ -5,7 +5,7 @@
       "id": "wUmzhK0PB74",
       "title": "What is an Operating System? | Easy Restaurant Example | OS Lecture 1",
       "published": "2026-12-25",
-      "views": 128,
+      "views": 134,
       "likes": 10,
       "comments": 1,
       "duration": "4:12"
@@ -14,8 +14,8 @@
       "id": "YsxPUG0aTH8",
       "title": "Batch, Multiprogramming and Time Sharing | Types of Operating Systems | OS Lecture 2",
       "published": "2026-12-25",
-      "views": 25,
-      "likes": 3,
+      "views": 29,
+      "likes": 4,
       "comments": 1,
       "duration": "5:37"
     },
@@ -32,7 +32,7 @@
       "id": "nCrO7GcocHo",
       "title": "Network, Distributed and Clustered Operating Systems | Types of OS | OS Lecture 4",
       "published": "2026-12-26",
-      "views": 25,
+      "views": 27,
       "likes": 0,
       "comments": 1,
       "duration": "5:59"
@@ -41,8 +41,8 @@
       "id": "xax8BHjlZIo",
       "title": "User Mode, Kernel Mode and System Calls | Easy Restaurant Example | OS Lecture 5",
       "published": "2026-12-26",
-      "views": 50,
-      "likes": 2,
+      "views": 54,
+      "likes": 3,
       "comments": 1,
       "duration": "7:15"
     },
@@ -50,7 +50,7 @@
       "id": "Bx4CIGwcD_o",
       "title": "Interrupts and Booting | Interrupt vs Trap, BIOS, UEFI, Boot Loader | OS Lecture 6",
       "published": "2026-12-27",
-      "views": 23,
+      "views": 25,
       "likes": 1,
       "comments": 1,
       "duration": "7:07"
@@ -68,7 +68,7 @@
       "id": "9pbWxYWBd_4",
       "title": "Structure of Operating System | Monolithic vs Microkernel, Layered | OS Lecture 8",
       "published": "2026-12-27",
-      "views": 25,
+      "views": 26,
       "likes": 1,
       "comments": 1,
       "duration": "7:11"
@@ -77,7 +77,7 @@
       "id": "zEg1unFgX0g",
       "title": "Virtual Machine vs Container | Hypervisor Type 1 and Type 2, Docker | OS Lecture 9",
       "published": "2026-12-27",
-      "views": 16,
+      "views": 18,
       "likes": 1,
       "comments": 1,
       "duration": "7:53"
@@ -86,7 +86,7 @@
       "id": "dJFWzgA9Eew",
       "title": "Program vs Process | Process Address Space: Text, Data, Heap, Stack | OS Lecture 10",
       "published": "2026-12-27",
-      "views": 12,
+      "views": 14,
       "likes": 1,
       "comments": 1,
       "duration": "7:24"
@@ -95,7 +95,7 @@
       "id": "CS-W5AsfZ1g",
       "title": "Process States and Transition Diagram | Five State and Seven State Model | OS Lecture 11",
       "published": "2026-12-27",
-      "views": 24,
+      "views": 25,
       "likes": 0,
       "comments": 1,
       "duration": "7:03"
@@ -104,7 +104,7 @@
       "id": "HcS82nUsw3c",
       "title": "Process Control Block (PCB) and Context Switch | Steps with Example | OS Lecture 12",
       "published": "2026-12-27",
-      "views": 41,
+      "views": 43,
       "likes": 1,
       "comments": 1,
       "duration": "7:56"
@@ -113,7 +113,7 @@
       "id": "xTU3MDupc7k",
       "title": "Types of Schedulers in OS | Long Term, Short Term, Medium Term, Queues | OS Lecture 13",
       "published": "2026-12-27",
-      "views": 20,
+      "views": 21,
       "likes": 1,
       "comments": 1,
       "duration": "7:34"
@@ -131,7 +131,7 @@
       "id": "qKy5GuBhYVs",
       "title": "Inter-Process Communication (IPC) | Shared Memory vs Message Passing, Pipes | OS Lecture 15",
       "published": "2026-12-28",
-      "views": 32,
+      "views": 42,
       "likes": 1,
       "comments": 1,
       "duration": "8:13"
@@ -140,7 +140,7 @@
       "id": "QeorYnKRWg4",
       "title": "Process vs Thread | Multithreading Models: Many to One, One to One | OS Lecture 16",
       "published": "2026-12-28",
-      "views": 21,
+      "views": 22,
       "likes": 1,
       "comments": 2,
       "duration": "7:27"
@@ -149,7 +149,7 @@
       "id": "XXjG8l0oGEY",
       "title": "Concurrency vs Parallelism | Amdahl’s Law, Thread Pool, Multicore | OS Lecture 17",
       "published": "2026-12-28",
-      "views": 31,
+      "views": 35,
       "likes": 2,
       "comments": 1,
       "duration": "8:09"
@@ -158,7 +158,7 @@
       "id": "gUhVHHwquEI",
       "title": "CPU Scheduling Basics | Gantt Chart, Turnaround and Waiting Time | OS Lecture 18",
       "published": "2026-12-28",
-      "views": 31,
+      "views": 36,
       "likes": 2,
       "comments": 1,
       "duration": "7:48"
@@ -167,7 +167,7 @@
       "id": "VciepcTb1Rk",
       "title": "FCFS Scheduling | Convoy Effect, Gantt Chart, Solved Examples | OS Lecture 19",
       "published": "2026-12-28",
-      "views": 18,
+      "views": 22,
       "likes": 2,
       "comments": 1,
       "duration": "7:58"
@@ -203,7 +203,7 @@
       "id": "u8gsbGgi5E0",
       "title": "Round Robin Scheduling | Time Quantum, 2 Solved Examples | OS Lecture 23",
       "published": "2026-12-29",
-      "views": 11,
+      "views": 15,
       "likes": 3,
       "comments": 1,
       "duration": "8:51"
@@ -212,7 +212,7 @@
       "id": "0oLjG5DQaB4",
       "title": "Priority Scheduling | Preemptive and Non-Preemptive, Starvation, Aging | OS Lecture 24",
       "published": "2026-12-30",
-      "views": 6,
+      "views": 11,
       "likes": 1,
       "comments": 1,
       "duration": "8:37"
